@@ -35,6 +35,15 @@
               700: '#c2410c',
               800: '#9a3412',
               900: '#7c2d12'
+            },
+            forest: {
+              50: '#f2f7f5',
+              100: '#dfece7',
+              200: '#c0dad0',
+              500: '#3b7363',
+              600: '#2f5d50',
+              700: '#244a3f',
+              800: '#1c3a32'
             }
           }
         }
@@ -96,8 +105,8 @@
     }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", sans-serif;
-      background-color: #f8fafc;
-      color: #0f172a;
+      background-color: #FAF7F2;
+      color: #1C1917;
       -webkit-tap-highlight-color: transparent;
     }
     /* iOS Safari での input[type="date"] / input[type="month"] の画面幅はみ出し防止 */
@@ -117,17 +126,77 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+    /* Step 5-B: カエルぴょんぴょんローディング（跳躍＋着地スクワッシュ＆影連動） */
+    @keyframes dwcFrogHop {
+      0%, 100% {
+        transform: translateY(0px) scaleX(1.06) scaleY(0.93);
+      }
+      16% {
+        transform: translateY(1px) scaleX(1.1) scaleY(0.88);
+      }
+      45% {
+        transform: translateY(-9px) scaleX(0.94) scaleY(1.07);
+      }
+      76% {
+        transform: translateY(0px) scaleX(1.04) scaleY(0.96);
+      }
+    }
+    @keyframes dwcFrogShadow {
+      0%, 100% {
+        transform: scaleX(1.05);
+        opacity: 0.22;
+      }
+      16% {
+        transform: scaleX(1.12);
+        opacity: 0.26;
+      }
+      45% {
+        transform: scaleX(0.66);
+        opacity: 0.1;
+      }
+      76% {
+        transform: scaleX(1.02);
+        opacity: 0.2;
+      }
+    }
+    .dwc-frog-hop {
+      transform-origin: center bottom;
+      animation: dwcFrogHop 0.92s cubic-bezier(0.36, 0.07, 0.19, 0.97) infinite;
+    }
+    .dwc-frog-shadow {
+      transform-origin: center center;
+      animation: dwcFrogShadow 0.92s cubic-bezier(0.36, 0.07, 0.19, 0.97) infinite;
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-50 overscroll-none">
+<body class="min-h-screen flex flex-col bg-[#FAF7F2] text-stone-900 overscroll-none">
 
   <!-- ===================================================================== -->
   <!-- グローバルローディングオーバーレイ -->
   <!-- ===================================================================== -->
-  <div id="global-loader" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-900/50 backdrop-blur-xs">
-    <div class="bg-white rounded-2xl p-6 shadow-xl flex flex-col items-center max-w-xs w-full mx-4">
-      <div class="w-11 h-11 border-4 border-brand-600 border-t-transparent rounded-full animate-spin mb-3"></div>
-      <p id="loader-message" class="text-sm font-bold text-slate-700 text-center">システムを起動しています...</p>
+  <div id="global-loader" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-stone-950/45 backdrop-blur-xs">
+    <div class="bg-[#FAF7F2] border border-stone-200/90 rounded-2xl px-6 py-5 shadow-xl flex flex-col items-center max-w-xs w-full mx-4">
+      <div class="mb-2 flex items-center justify-center" aria-hidden="true">
+        <svg class="w-12 h-12 overflow-visible" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse class="dwc-frog-shadow" cx="24" cy="43" rx="12" ry="3" fill="#1C1917" />
+          <g class="dwc-frog-hop">
+            <ellipse cx="14" cy="36" rx="5.5" ry="3.2" fill="#244a3f" />
+            <ellipse cx="34" cy="36" rx="5.5" ry="3.2" fill="#244a3f" />
+            <ellipse cx="24" cy="29" rx="13.5" ry="10.5" fill="#2f5d50" />
+            <ellipse cx="24" cy="32.5" rx="8.5" ry="5.5" fill="#dfece7" />
+            <circle cx="16.5" cy="18.5" r="5.2" fill="#2f5d50" />
+            <circle cx="31.5" cy="18.5" r="5.2" fill="#2f5d50" />
+            <circle cx="16.5" cy="18.2" r="3.2" fill="#ffffff" />
+            <circle cx="31.5" cy="18.2" r="3.2" fill="#ffffff" />
+            <circle cx="17" cy="18.2" r="1.6" fill="#1C1917" />
+            <circle cx="31" cy="18.2" r="1.6" fill="#1C1917" />
+            <ellipse cx="13.5" cy="26.5" rx="2.3" ry="1.4" fill="#fb923c" fill-opacity="0.45" />
+            <ellipse cx="34.5" cy="26.5" rx="2.3" ry="1.4" fill="#fb923c" fill-opacity="0.45" />
+            <path d="M20 26.5 Q24 29.5 28 26.5" stroke="#1C1917" stroke-width="1.6" stroke-linecap="round" fill="none" />
+          </g>
+        </svg>
+      </div>
+      <p id="loader-message" class="text-xs sm:text-sm font-bold text-stone-700 text-center">システムを起動しています...</p>
     </div>
   </div>
 
@@ -173,20 +242,22 @@
   <!-- ===================================================================== -->
   <!-- スマート・コンテキストヘッダー (伝統のオレンジ×水色モノグラムピル ＋ タブ連動タイトル ＋ 常設ご意見ボタン) -->
   <!-- ===================================================================== -->
-  <header id="main-header" class="bg-white/90 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-30" style="padding-top: env(safe-area-inset-top);">
+  <header id="main-header" class="bg-[#FAF7F2]/90 backdrop-blur-md border-b border-stone-200/80 sticky top-0 z-30" style="padding-top: env(safe-area-inset-top);">
     <div class="max-w-4xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <span class="inline-flex items-center justify-center p-[1.5px] rounded-lg bg-gradient-to-tr from-brand-500 via-brand-400 to-sky-400 shadow-2xs shrink-0">
-          <span class="px-2 py-0.5 rounded-[6.5px] bg-slate-900 text-white text-[11px] font-black tracking-wider leading-none">
+        <span class="inline-flex items-center justify-center p-[1.5px] rounded-lg bg-gradient-to-tr from-brand-500 via-brand-400 to-forest-600 shadow-2xs shrink-0">
+          <span class="px-2 py-0.5 rounded-[6.5px] bg-stone-900 text-white text-[11px] font-black tracking-wider leading-none">
             DWC
           </span>
         </span>
-        <h1 id="header-tab-title" class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight truncate">マイページ</h1>
+        <h1 id="header-tab-title" class="text-sm sm:text-base font-extrabold text-stone-900 tracking-tight truncate">マイページ</h1>
       </div>
       <button id="header-feedback-btn" type="button" onclick="openFeedbackModal('app')"
-        class="hidden shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-brand-50 to-sky-50 hover:from-brand-100 hover:to-sky-100 ring-1 ring-brand-200/80 text-slate-800 text-[11px] sm:text-xs font-extrabold shadow-2xs transition active:scale-95">
-        <span>📮</span>
-        <span>ご意見・感想</span>
+        class="hidden shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white hover:bg-stone-100/80 border border-stone-200/90 text-stone-700 text-[11px] sm:text-xs font-bold shadow-2xs transition active:scale-95">
+        <svg class="w-3.5 h-3.5 text-forest-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+        </svg>
+        <span class="whitespace-nowrap">ご意見・感想</span>
       </button>
     </div>
   </header>
@@ -582,13 +653,7 @@
       <!-- TAB 0: 🏠 ホーム（マイページ） -->
       <!-- ================================================================= -->
       <section id="tab-home" class="tab-panel space-y-4">
-        <!-- 改修2: お知らせON時に会員証パス直上に表示する1行スリム通知ピル -->
-        <button id="home-announcement-mini-pill" type="button" onclick="scrollToHomeAnnouncementCard()"
-          class="hidden dwc-spring-press w-full py-2 px-3.5 rounded-full bg-gradient-to-r from-amber-500 via-brand-500 to-amber-500 text-white text-xs font-extrabold shadow-xs flex items-center justify-center gap-1.5">
-          <span>📢 最新のお知らせがあります（タップして確認 👇）</span>
-        </button>
-
-        <!-- 🪪 DWC デジタル会員証パス（Apple Wallet / クレジットカード風横長プレミアムパス） -->
+        <!-- DWC デジタル会員証パス（ファーストビュー最上部に配置） -->
         <div class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-[#1e293b] text-white rounded-3xl p-5 sm:p-6 shadow-xl ring-1 ring-white/10">
           <!-- 上端：伝統のオレンジ（#f97316）× 水色襟（#38bdf8）2色ストライプライン -->
           <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-[#f97316] via-[#fb923c] to-[#38bdf8]"></div>
@@ -603,26 +668,34 @@
             <path d="M15 175 Q65 115 110 145 T190 110" />
           </svg>
 
-          <!-- パス上部ヘッダー（MEMBER PASS 刻印 ＋ 右上 ⚙️ 設定トグルボタン） -->
+          <!-- パス上部ヘッダー（MEMBER PASS 刻印 ＋ 右上 設定トグルボタン） -->
           <div class="relative z-10 flex items-center justify-between gap-2 mb-3">
             <div class="flex items-center gap-2">
               <span class="inline-block w-2 h-2 rounded-full bg-gradient-to-r from-brand-400 to-sky-400"></span>
               <span class="text-[10px] font-black tracking-[0.2em] text-sky-300/90 uppercase">DWC DIGITAL MEMBER PASS</span>
             </div>
             <button id="btn-toggle-pass-settings" type="button" onclick="togglePassSettingsDrawer()"
-              class="dwc-spring-press inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 ring-1 ring-white/15 text-[11px] font-bold text-slate-200">
-              <span>⚙️</span>
+              class="dwc-spring-press inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 ring-1 ring-white/15 text-[11px] font-bold text-slate-200">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
               <span>設定</span>
             </button>
           </div>
 
-          <!-- 会員プロフィール本体（改修8: アバターアイコン着せ替え対応） -->
+          <!-- 会員プロフィール本体（アバターアイコン着せ替え対応） -->
           <div class="relative z-10 flex items-start gap-3.5">
             <button id="home-pass-avatar-btn" type="button" onclick="togglePassAvatarPicker()"
               title="タップしてアバターアイコンを着せ替え"
               class="dwc-spring-press relative shrink-0 w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-500/30 to-sky-500/30 hover:from-brand-500/45 hover:to-sky-500/45 ring-1 ring-white/25 flex items-center justify-center text-2xl shadow-inner cursor-pointer">
               <span id="home-pass-avatar-icon">👤</span>
-              <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-slate-900/90 ring-1 ring-white/30 flex items-center justify-center text-[10px] leading-none shadow">✏️</span>
+              <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-slate-900/95 ring-1 ring-white/30 flex items-center justify-center text-slate-200 shadow">
+                <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                </svg>
+              </span>
             </button>
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2">
@@ -630,8 +703,14 @@
                 <span id="home-selected-title-badge" class="hidden px-2.5 py-0.5 rounded-full bg-amber-300 text-slate-900 text-[11px] font-extrabold shadow-2xs"></span>
               </div>
               <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-slate-200">
-                <span id="home-camp-name-display" class="font-extrabold text-amber-300">🏕️ キャンプネーム未設定</span>
-                <span id="home-line-name-display" class="hidden text-[11px] font-bold text-emerald-300"></span>
+                <span class="inline-flex items-center gap-1 font-extrabold text-amber-300">
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 20h18L12 4 3 20z" />
+                    <path d="M12 13v7" />
+                  </svg>
+                  <span id="home-camp-name-display">キャンプネーム未設定</span>
+                </span>
+                <span id="home-line-name-display" class="hidden items-center gap-1 text-[11px] font-bold text-emerald-300"></span>
               </div>
               <div class="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
                 <span id="home-user-grade" class="px-2.5 py-0.5 rounded-full bg-white/15 ring-1 ring-white/15 font-bold text-white">-</span>
@@ -641,10 +720,10 @@
             </div>
           </div>
 
-          <!-- 改修8: アバター絵文字16種着せ替えセレクター（タップで即時展開・通信遅延ゼロ） -->
+          <!-- アバター絵文字16種着せ替えセレクター（タップで即時展開・通信遅延ゼロ） -->
           <div id="home-pass-avatar-picker" class="hidden relative z-20 mt-3 p-3 rounded-2xl bg-slate-950/90 backdrop-blur-md ring-1 ring-white/20 space-y-2">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-extrabold text-sky-200">🎨 パスのアバターアイコンを選択（タップで即時変更）</span>
+              <span class="text-[11px] font-bold text-sky-200">パスのアバターアイコンを選択（タップで即時変更）</span>
               <button type="button" onclick="togglePassAvatarPicker(false)" class="text-xs font-bold text-slate-400 hover:text-white px-1.5">✕</button>
             </div>
             <div id="home-pass-avatar-grid" class="grid grid-cols-8 gap-1.5">
@@ -670,38 +749,71 @@
             </div>
           </div>
 
-          <!-- 改修3: デジタル会員証パス内「🚪 BOX入退室（新町学生会館 350）」直通スマートボタン -->
+          <!-- デジタル会員証パス内「BOX入退室（新町学生会館 350）」直通スマートボタン -->
           <a id="home-box-entry-link" href="https://www.club-circles.doshisha.ac.jp/begin/login" target="_blank" rel="noopener noreferrer"
             class="relative z-10 mt-3 dwc-spring-press bg-white/[0.09] hover:bg-white/[0.15] ring-1 ring-white/15 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2 min-w-0">
-              <span class="text-xs sm:text-sm font-extrabold text-white whitespace-nowrap">🚪 BOX入退室ログイン</span>
-              <span class="px-2 py-0.5 rounded-full bg-sky-400/20 ring-1 ring-sky-300/40 text-sky-200 text-[10px] sm:text-[11px] font-extrabold whitespace-nowrap">
-                📍 新町学生会館 350
+              <span class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-white whitespace-nowrap">
+                <svg class="w-4 h-4 text-brand-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                  <polyline points="10 17 15 12 10 7" />
+                  <line x1="15" y1="12" x2="3" y2="12" />
+                </svg>
+                <span>BOX入退室ログイン</span>
+              </span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-400/20 ring-1 ring-sky-300/40 text-sky-200 text-[10px] sm:text-[11px] font-bold whitespace-nowrap">
+                <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+                <span>新町学生会館 350</span>
               </span>
             </div>
-            <span class="shrink-0 text-xs font-extrabold text-amber-300 whitespace-nowrap">開く ↗</span>
+            <span class="shrink-0 inline-flex items-center gap-0.5 text-xs font-extrabold text-amber-300 whitespace-nowrap">
+              <span>開く</span>
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="7" y1="17" x2="17" y2="7" />
+                <polyline points="7 7 17 7 17 17" />
+              </svg>
+            </span>
           </a>
 
-          <!-- ⚙️ 設定ドロワー（右上の「⚙️ 設定」タップ時にカード下部へスマート展開） -->
+          <!-- 設定ドロワー（右上の「設定」タップ時にカード下部へスマート展開） -->
           <div id="home-pass-settings-drawer" class="hidden relative z-10 mt-4 pt-3.5 border-t border-white/15 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-2">
                 <button type="button" onclick="toggleCampNameForm()"
-                  class="dwc-spring-press px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 ring-1 ring-white/15 text-xs font-bold text-amber-200">
-                  🏕️ キャンプネーム変更
+                  class="dwc-spring-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 ring-1 ring-white/15 text-xs font-bold text-amber-200">
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 20h18L12 4 3 20z" />
+                    <path d="M12 13v7" />
+                  </svg>
+                  <span>キャンプネーム変更</span>
                 </button>
                 <button type="button" onclick="toggleLineFuriganaForm()"
-                  class="dwc-spring-press px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 ring-1 ring-white/15 text-xs font-bold text-emerald-200">
-                  💬 LINE名・フリガナ変更
+                  class="dwc-spring-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 ring-1 ring-white/15 text-xs font-bold text-emerald-200">
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                  </svg>
+                  <span>LINE名・フリガナ変更</span>
                 </button>
                 <button id="btn-open-email-change" type="button" onclick="toggleEmailChangeForm()"
-                  class="dwc-spring-press px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 ring-1 ring-white/15 text-xs font-bold text-sky-200">
-                  ✉️ メールアドレス変更
+                  class="dwc-spring-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 ring-1 ring-white/15 text-xs font-bold text-sky-200">
+                  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                    <polyline points="22,6 12,13 2,6" />
+                  </svg>
+                  <span>メールアドレス変更</span>
                 </button>
               </div>
               <button id="btn-logout" type="button" onclick="handleLogout()"
-                class="dwc-spring-press px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 ring-1 ring-rose-400/40 text-xs font-bold text-rose-200">
-                🚪 ログアウト
+                class="dwc-spring-press inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 ring-1 ring-rose-400/40 text-xs font-bold text-rose-200">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  <polyline points="16 17 21 12 16 7" />
+                  <line x1="21" y1="12" x2="9" y2="12" />
+                </svg>
+                <span>ログアウト</span>
               </button>
             </div>
 
@@ -715,16 +827,16 @@
               </div>
             </form>
 
-            <!-- 改修1: LINE表示名・フリガナ変更フォーム -->
+            <!-- LINE表示名・フリガナ変更フォーム -->
             <form id="profile-line-furigana-form" onsubmit="handleUpdateMyLineAndFurigana(event)" class="hidden space-y-2.5 pt-1 bg-slate-950/60 p-3 rounded-2xl ring-1 ring-white/15">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
-                  <label for="profile-line-name-input" class="block text-[11px] font-bold text-emerald-200 mb-1">💬 LINEの表示名（シフト投票突合用）</label>
+                  <label for="profile-line-name-input" class="block text-[11px] font-bold text-emerald-200 mb-1">LINEの表示名（シフト投票突合用）</label>
                   <input id="profile-line-name-input" type="text" maxlength="40" placeholder="現在のLINEの名前"
                     class="w-full rounded-xl border border-white/30 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-400" />
                 </div>
                 <div>
-                  <label for="profile-furigana-input" class="block text-[11px] font-bold text-sky-200 mb-1">📖 フリガナ（検索用）</label>
+                  <label for="profile-furigana-input" class="block text-[11px] font-bold text-sky-200 mb-1">フリガナ（検索用）</label>
                   <input id="profile-furigana-input" type="text" maxlength="40" placeholder="例: どうししゃ たろう"
                     class="w-full rounded-xl border border-white/30 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-400" />
                 </div>
@@ -750,48 +862,71 @@
           </div>
         </div>
 
-        <!-- 📢 ホーム画面 常設お知らせカード（改修2：デジタル会員証パスのすぐ下に配置） -->
-        <div id="home-announcement-card" class="hidden bg-gradient-to-br from-amber-50 via-white to-orange-50/70 ring-2 ring-amber-300/90 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3">
+        <!-- ホーム画面 常設お知らせカード（B案テーマ・細いブランドアクセント） -->
+        <div id="home-announcement-card" class="hidden bg-white border border-stone-200/90 border-l-4 border-l-brand-600 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-2.5">
           <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500 text-white text-xs font-extrabold shadow-2xs">
-              <span>📢</span>
+            <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-brand-700">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
               <span>最新のお知らせ</span>
             </span>
-            <span id="home-announcement-date" class="text-[11px] font-semibold text-slate-400"></span>
+            <span id="home-announcement-date" class="text-[11px] font-semibold text-stone-400"></span>
           </div>
-          <h3 id="home-announcement-title" class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug"></h3>
-          <div id="home-announcement-body" class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line"></div>
+          <h3 id="home-announcement-title" class="text-sm sm:text-base font-extrabold text-stone-900 leading-snug"></h3>
+          <div id="home-announcement-body" class="text-xs sm:text-sm text-stone-700 leading-relaxed whitespace-pre-line"></div>
           <div id="home-announcement-img-wrap" class="hidden pt-1">
-            <img id="home-announcement-img" src="" alt="お知らせ画像" class="w-full max-h-80 object-contain rounded-2xl border border-slate-200 bg-slate-50 shadow-2xs mx-auto" />
+            <img id="home-announcement-img" src="" alt="お知らせ画像" class="w-full max-h-80 object-contain rounded-xl border border-stone-200 bg-stone-50 shadow-2xs mx-auto" />
           </div>
           <div id="home-announcement-link-wrap" class="hidden pt-1">
             <a id="home-announcement-link" href="#" target="_blank" rel="noopener noreferrer"
-              class="dwc-spring-press w-full py-3 px-4 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-xs">
-              <span id="home-announcement-link-label">📄 資料・リンクを開く ↗</span>
+              class="dwc-spring-press w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 shadow-2xs">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                <polyline points="15 3 21 3 21 9" />
+                <line x1="10" y1="14" x2="21" y2="3" />
+              </svg>
+              <span id="home-announcement-link-label">資料・リンクを開く</span>
             </a>
           </div>
         </div>
 
-        <div class="bg-white ring-1 ring-slate-200/80 rounded-2xl p-5 shadow-xs space-y-3">
+        <!-- あなたの次回のシフト予定 -->
+        <div class="bg-white border border-stone-200/90 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-slate-900">📅 あなたの次回のシフト予定</h3>
-            <button id="btn-home-refresh" type="button" onclick="loadHome()" class="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-600 hover:underline whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed transition"><span data-refresh-icon class="inline-block">↻</span><span data-refresh-label>更新</span></button>
+            <h3 class="flex items-center gap-1.5 text-sm font-extrabold text-stone-900">
+              <svg class="w-4 h-4 text-forest-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+              <span>あなたの次回のシフト予定</span>
+            </h3>
+            <button id="btn-home-refresh" type="button" onclick="loadHome()" class="inline-flex items-center gap-1 text-[11px] font-semibold text-forest-600 hover:underline whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed transition"><span data-refresh-icon class="inline-block">↻</span><span data-refresh-label>更新</span></button>
           </div>
           <div id="home-next-shifts" class="space-y-2">
-            <div class="text-xs text-slate-400">現在予定されているシフトはありません</div>
+            <div class="text-xs text-stone-400">現在予定されているシフトはありません</div>
           </div>
         </div>
 
-        <!-- 🎖️ 獲得バッジ・称号コレクション (改修5：メダルショーケースデザイン) -->
-        <div class="bg-white ring-1 ring-slate-200/80 rounded-2xl p-5 shadow-xs space-y-3">
+        <!-- 獲得バッジ・称号コレクション -->
+        <div class="bg-white border border-stone-200/90 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="text-sm font-bold text-slate-900">🎖️ 獲得バッジ・称号コレクション</h3>
-              <p class="text-[11px] text-slate-400 mt-0.5">獲得済みのバッジをタップすると、あなたのメイン称号として設定できます</p>
+              <h3 class="flex items-center gap-1.5 text-sm font-extrabold text-stone-900">
+                <svg class="w-4 h-4 text-brand-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="8" r="6" />
+                  <path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11" />
+                </svg>
+                <span>獲得バッジ・称号コレクション</span>
+              </h3>
+              <p class="text-[11px] text-stone-500 mt-0.5">獲得済みのバッジをタップするとメイン称号として設定できます</p>
             </div>
             <div class="flex items-center gap-2">
-              <span id="home-badges-count" class="px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700 text-xs font-extrabold">0 個獲得中</span>
-              <button id="btn-clear-selected-title" type="button" onclick="handleSelectMyTitle('')" class="hidden text-[11px] font-semibold text-slate-400 hover:text-rose-600 underline">称号を外す</button>
+              <span id="home-badges-count" class="px-2.5 py-0.5 rounded-full bg-brand-50 text-brand-700 ring-1 ring-brand-200/80 text-xs font-extrabold whitespace-nowrap">0 個獲得中</span>
+              <button id="btn-clear-selected-title" type="button" onclick="handleSelectMyTitle('')" class="hidden text-[11px] font-semibold text-stone-400 hover:text-rose-600 underline whitespace-nowrap">称号を外す</button>
             </div>
           </div>
           <div id="home-badges-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -803,208 +938,283 @@
       <!-- ================================================================= -->
       <!-- TAB: 📅 シフト表（スマホ最適化・縦並びカード型UI 要件③） -->
       <!-- ================================================================= -->
-      <section id="tab-calendar" class="tab-panel hidden space-y-4">
-        <div class="bg-white rounded-2xl ring-1 ring-slate-200/80 p-5 shadow-xs space-y-4">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-900">📅 シフト表</h2>
-              <p id="calendar-meta" class="text-[11px] text-slate-400 mt-0.5"></p>
-            </div>
-            <button id="btn-calendar-refresh" type="button" onclick="loadShiftCalendarView()" class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50 whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed transition"><span data-refresh-icon class="inline-block">↻</span><span data-refresh-label>更新</span></button>
+      <section id="tab-calendar" class="tab-panel hidden space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h2 class="flex items-center gap-2 text-base sm:text-lg font-extrabold text-stone-900 tracking-tight">
+              <svg class="w-5 h-5 text-forest-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+              <span>シフト表</span>
+            </h2>
+            <p id="calendar-meta" class="text-[11px] text-stone-500 mt-0.5 whitespace-nowrap"></p>
           </div>
+          <button id="btn-calendar-refresh" type="button" onclick="loadShiftCalendarView()" class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-stone-200/90 bg-white text-xs font-semibold text-stone-700 hover:bg-stone-50 shadow-2xs whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed transition"><span data-refresh-icon class="inline-block">↻</span><span data-refresh-label>更新</span></button>
+        </div>
 
-          <!-- フィルター＆検索バー（自分のシフトのみ表示トグル ＋ 日程・メンバー名検索） -->
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-            <button type="button" id="btn-calendar-filter-mine" onclick="toggleCalendarMineFilter()"
-              class="shrink-0 px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition active:scale-[0.99]">
-              <span>⭐</span>
-              <span>自分のシフトのみ表示</span>
-            </button>
-            <div class="relative flex-1">
-              <input id="calendar-search-input" type="search" oninput="renderShiftCalendarCards()"
-                placeholder="🔍 日程・氏名・ふりがな・LINE名・キャンプネームで検索..."
-                class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-xs focus:bg-white focus:border-brand-500 focus:outline-none" />
-            </div>
-          </div>
-
-          <!-- 2回目以降の裏更新ステータス表示スロット -->
-          <div id="calendar-refresh-status" class="hidden"></div>
-
-          <!-- カード型シフト一覧コンテナ -->
-          <div id="calendar-table-container" class="space-y-3">
-            <div class="flex items-center justify-center gap-2.5 py-8 px-4"><span class="w-5 h-5 border-2 border-brand-600 border-t-transparent rounded-full animate-spin shrink-0" aria-hidden="true"></span><span class="text-xs sm:text-sm font-medium text-slate-500 whitespace-nowrap">データを取得中...</span></div>
+        <!-- フィルター＆検索バー（自分のシフトのみ表示トグル ＋ 日程・メンバー名検索） -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <button type="button" id="btn-calendar-filter-mine" onclick="toggleCalendarMineFilter()"
+            class="shrink-0 px-3.5 py-2 rounded-xl border border-stone-200/90 bg-white text-stone-700 hover:bg-stone-50 text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-2xs whitespace-nowrap transition active:scale-[0.99]">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            <span>自分のシフトのみ</span>
+          </button>
+          <div class="relative flex-1">
+            <svg class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-stone-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input id="calendar-search-input" type="search" oninput="renderShiftCalendarCards()"
+              placeholder="日程・氏名・ふりがな・LINE名で検索..."
+              class="w-full rounded-xl border border-stone-200/90 bg-white pl-8 pr-3.5 py-2 text-xs text-stone-800 placeholder:text-stone-400 focus:border-forest-600 focus:ring-2 focus:ring-forest-100 focus:outline-none shadow-2xs" />
           </div>
         </div>
+
+        <!-- カード型シフト一覧コンテナ -->
+        <div id="calendar-table-container" class="space-y-3">
+          <div class="flex items-center justify-center gap-2.5 py-8 px-4"><svg class="w-9 h-9 overflow-visible shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse class="dwc-frog-shadow" cx="24" cy="43" rx="12" ry="3" fill="#1C1917" /><g class="dwc-frog-hop"><ellipse cx="14" cy="36" rx="5.5" ry="3.2" fill="#244a3f" /><ellipse cx="34" cy="36" rx="5.5" ry="3.2" fill="#244a3f" /><ellipse cx="24" cy="29" rx="13.5" ry="10.5" fill="#2f5d50" /><ellipse cx="24" cy="32.5" rx="8.5" ry="5.5" fill="#dfece7" /><circle cx="16.5" cy="18.5" r="5.2" fill="#2f5d50" /><circle cx="31.5" cy="18.5" r="5.2" fill="#2f5d50" /><circle cx="16.5" cy="18.2" r="3.2" fill="#ffffff" /><circle cx="31.5" cy="18.2" r="3.2" fill="#ffffff" /><circle cx="17" cy="18.2" r="1.6" fill="#1C1917" /><circle cx="31" cy="18.2" r="1.6" fill="#1C1917" /><ellipse cx="13.5" cy="26.5" rx="2.3" ry="1.4" fill="#fb923c" fill-opacity="0.45" /><ellipse cx="34.5" cy="26.5" rx="2.3" ry="1.4" fill="#fb923c" fill-opacity="0.45" /><path d="M20 26.5 Q24 29.5 28 26.5" stroke="#1C1917" stroke-width="1.6" stroke-linecap="round" fill="none" /></g></svg><span class="text-xs sm:text-sm font-medium text-stone-500 whitespace-nowrap">データを取得中...</span></div>
+        </div>
       </section>
-      <section id="tab-shift" class="tab-panel space-y-5">
-        <div class="bg-white rounded-2xl ring-1 ring-slate-200/80 p-5 sm:p-6 shadow-xs">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
-            <h2 class="text-base sm:text-lg font-bold text-slate-900">業務完了報告 &amp; 交通費請求</h2>
-            <details>
-              <summary class="list-none inline-flex items-center gap-1 text-xs text-slate-400 hover:text-slate-600 cursor-pointer select-none">
-                <span>ℹ️ 使い方・ルールを見る</span>
+      <section id="tab-shift" class="tab-panel space-y-4">
+        <div class="bg-white rounded-2xl border border-stone-200/90 p-4 sm:p-6 shadow-2xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-stone-200/80">
+            <h2 class="flex items-center gap-2 text-base sm:text-lg font-extrabold text-stone-900 tracking-tight">
+              <svg class="w-5 h-5 text-forest-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+                <rect x="9" y="3" width="6" height="4" rx="1" />
+                <path d="M9 14l2 2 4-4" />
+              </svg>
+              <span>業務完了報告 &amp; 交通費請求</span>
+            </h2>
+            <details class="group">
+              <summary class="list-none inline-flex items-center gap-1 text-xs font-semibold text-stone-500 hover:text-stone-800 cursor-pointer select-none transition">
+                <svg class="w-3.5 h-3.5 text-stone-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="16" x2="12" y2="12" />
+                  <line x1="12" y1="8" x2="12.01" y2="8" />
+                </svg>
+                <span>使い方・ルールを見る</span>
               </summary>
-              <div class="mt-2 text-xs text-slate-500 bg-slate-50 rounded-xl p-3 leading-relaxed">
-                シフト枠を選択し、上部の「選択中のメンバー」カードで実際の参加者・利用ルート・欠席理由を確認して送信してください。出席したメンバーの次回優先カウントは自動で0にリセットされます。
+              <div class="mt-2 text-xs text-stone-600 bg-stone-50 border border-stone-200/80 rounded-xl p-3 space-y-1.5 leading-relaxed">
+                <p>シフト枠を選択し、ステップ2の「参加メンバー・交通費設定」で実際の参加者・利用ルート・欠席理由を確認して送信してください。出席したメンバーの次回優先カウントは自動で0にリセットされます。</p>
+                <p class="text-stone-500">※食券代などを後から追加請求したいだけの場合は、業務日で「緊急・予定外業務」を選び、ステップ3の「イレギュラー請求」に入力して送信してください。</p>
               </div>
             </details>
           </div>
 
-          <form id="shift-report-form" onsubmit="handleSubmitShiftReport(event)" class="space-y-6">
-            <!-- 改修3: 食券代などの後日追加請求に関する1行案内 -->
-            <div class="bg-sky-50/90 border border-sky-200/80 rounded-xl px-3.5 py-2.5 text-[11px] sm:text-xs font-semibold text-sky-950 leading-relaxed">
-              💡 食券代などを後から追加請求したいだけの場合は、シフト枠で<strong>『⚠️ 緊急・予定外業務』</strong>を選び、イレギュラー請求欄に入力して送信してください
-            </div>
-
-            <!-- 業務日（シフト枠名プルダウン）・代表受取人 -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="min-w-0">
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">業務日（シフト枠名） <span class="text-rose-500">*</span></label>
-                <select id="shift-date" required onchange="handleShiftDateChange()"
-                  class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold focus:border-brand-600 focus:ring-2 focus:ring-brand-100 focus:outline-none">
-                  <option value="">-- シフト枠を選択してください --</option>
-                </select>
+          <form id="shift-report-form" onsubmit="handleSubmitShiftReport(event)" class="divide-y divide-stone-200/80">
+            <!-- =========================================================== -->
+            <!-- ステップ 1: 業務日・代表受取人 -->
+            <!-- =========================================================== -->
+            <div class="py-5 space-y-3.5">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-forest-600 text-white text-[11px] font-extrabold shrink-0">1</span>
+                <h3 class="text-sm font-extrabold text-stone-900">業務日・代表受取人</h3>
               </div>
 
-              <div class="min-w-0">
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">代表受取人（PayPay受取者） <span class="text-rose-500">*</span></label>
-                <input id="shift-target-person" type="text" required placeholder="代表者氏名"
-                  class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:ring-2 focus:ring-brand-100 focus:outline-none" />
-              </div>
-            </div>
-
-            <!-- ⚠️ 緊急・予定外業務（手動入力）選択時の動的入力エリア (V5最終調整) -->
-            <div id="emergency-shift-inputs" class="hidden bg-amber-50/70 ring-1 ring-amber-200 rounded-2xl p-4 space-y-3">
-              <div class="text-xs font-bold text-amber-900">
-                ⚠️ 緊急・予定外業務の手動入力（予定シフトとの欠勤突合はスキップされます）
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- 業務日（シフト枠名プルダウン）・代表受取人 -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div class="min-w-0">
-                  <label class="block text-xs font-bold text-slate-700 mb-1">発生日 <span class="text-rose-500">*</span></label>
-                  <input id="emergency-shift-date" type="date"
-                    class="w-full box-border max-w-[100%] rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-brand-600 focus:outline-none" />
+                  <label class="block text-xs font-bold text-stone-700 mb-1.5">業務日（シフト枠名） <span class="text-rose-500">*</span></label>
+                  <select id="shift-date" required onchange="handleShiftDateChange()"
+                    class="w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm font-semibold text-stone-900 focus:border-forest-600 focus:ring-2 focus:ring-forest-100 focus:outline-none">
+                    <option value="">-- シフト枠を選択してください --</option>
+                  </select>
                 </div>
+
                 <div class="min-w-0">
-                  <label class="block text-xs font-bold text-slate-700 mb-1">用途・シフト名 <span class="text-rose-500">*</span></label>
-                  <input id="emergency-shift-title" type="text" placeholder="例: 緊急機材運搬 / 臨時買い出し"
-                    class="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm focus:border-brand-600 focus:outline-none" />
+                  <label class="block text-xs font-bold text-stone-700 mb-1.5">代表受取人（PayPay受取者） <span class="text-rose-500">*</span></label>
+                  <input id="shift-target-person" type="text" required placeholder="代表者氏名"
+                    class="w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-stone-900 focus:border-forest-600 focus:ring-2 focus:ring-forest-100 focus:outline-none" />
+                </div>
+              </div>
+
+              <!-- 緊急・予定外業務（手動入力）選択時の動的入力エリア -->
+              <div id="emergency-shift-inputs" class="hidden bg-amber-50/75 border border-amber-200 rounded-xl p-3.5 space-y-3">
+                <div class="flex items-center gap-1.5 text-xs font-bold text-amber-900">
+                  <svg class="w-4 h-4 text-amber-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                    <line x1="12" y1="9" x2="12" y2="13" />
+                    <line x1="12" y1="17" x2="12.01" y2="17" />
+                  </svg>
+                  <span>緊急・予定外業務の手動入力（予定シフトとの欠勤突合はスキップされます）</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div class="min-w-0">
+                    <label class="block text-xs font-bold text-stone-700 mb-1">発生日 <span class="text-rose-500">*</span></label>
+                    <input id="emergency-shift-date" type="date"
+                      class="w-full box-border max-w-[100%] rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm focus:border-forest-600 focus:outline-none" />
+                  </div>
+                  <div class="min-w-0">
+                    <label class="block text-xs font-bold text-stone-700 mb-1">用途・シフト名 <span class="text-rose-500">*</span></label>
+                    <input id="emergency-shift-title" type="text" placeholder="例: 緊急機材運搬 / 臨時買い出し"
+                      class="w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-sm focus:border-forest-600 focus:outline-none" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- 予定シフト案内（簡潔な1行ステータスのみ・氏名重複表示なし） -->
+              <div id="planned-shifts-banner" class="bg-stone-50 border border-stone-200/70 rounded-xl px-3 py-2 text-xs text-stone-500">
+                業務日を選択すると、予定シフト登録メンバーが自動で選択されます。
+              </div>
+            </div>
+
+            <!-- =========================================================== -->
+            <!-- ステップ 2: 参加メンバーと交通費 -->
+            <!-- =========================================================== -->
+            <div class="py-5 space-y-3.5">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-forest-600 text-white text-[11px] font-extrabold shrink-0">2</span>
+                <h3 class="text-sm font-extrabold text-stone-900">参加メンバーと交通費</h3>
+              </div>
+
+              <!-- 選択中のメンバー（最優先表示：ルート変更・自由入力・欠席理由入力がここで完結） -->
+              <div id="selected-members-box" class="hidden bg-forest-50/55 border border-forest-200/80 rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1.5 text-xs font-extrabold text-forest-800">
+                    <svg class="w-4 h-4 text-forest-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                      <polyline points="22 4 12 14.01 9 11.01" />
+                    </svg>
+                    <span>参加メンバー・交通費設定（<span id="selected-chips-count" class="font-extrabold">0</span> 名）</span>
+                  </span>
+                  <span class="text-[11px] text-stone-500">ルート変更・欠席処理がここで完結します</span>
+                </div>
+                <div id="selected-chips-container" class="space-y-2"></div>
+                <div id="absent-chips-container" class="space-y-2"></div>
+              </div>
+
+              <!-- メンバーを追加・検索（検索バー ＋ 開閉ボタン ＋ 学年別アコーディオン） -->
+              <div class="space-y-2.5 pt-1">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="participant-search" class="text-xs font-bold text-stone-700">メンバーを追加・検索</label>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="toggleAllGradeAccordions(true)" class="text-[11px] font-semibold text-forest-600 hover:underline whitespace-nowrap">すべて開く</button>
+                    <span class="text-stone-300">|</span>
+                    <button type="button" onclick="toggleAllGradeAccordions(false)" class="text-[11px] font-semibold text-stone-500 hover:underline whitespace-nowrap">すべて閉じる</button>
+                  </div>
+                </div>
+
+                <!-- 200名対応クイック検索 ＆ インタラクティブ・サジェスト即追加UI -->
+                <div class="relative">
+                  <svg class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-stone-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                  </svg>
+                  <input id="participant-search" type="search" autocomplete="off"
+                    oninput="handleParticipantSearchInput()"
+                    onfocus="handleParticipantSearchInput()"
+                    onblur="hideSuggestListDelayed('participant-suggest-list')"
+                    placeholder="氏名・ふりがな・LINE名・学年で即参加追加..."
+                    class="w-full rounded-xl border border-stone-200 bg-stone-50/70 pl-8 pr-3.5 py-2.5 text-xs sm:text-sm text-stone-900 placeholder:text-stone-400 focus:bg-white focus:border-forest-600 focus:ring-2 focus:ring-forest-100 focus:outline-none" />
+                  <div id="participant-suggest-list"
+                    class="hidden absolute left-0 right-0 z-30 mt-1 max-h-60 overflow-y-auto bg-white border border-stone-200 rounded-xl shadow-xl divide-y divide-stone-100">
+                  </div>
+                </div>
+
+                <!-- 学年別アコーディオン描画コンテナ -->
+                <div id="participants-accordion-container" class="space-y-2">
+                  <!-- JSで grade ごとのアコーディオンを動的生成 -->
                 </div>
               </div>
             </div>
 
-            <!-- 予定シフト案内バー -->
-            <div id="planned-shifts-banner" class="bg-slate-50 rounded-xl px-3.5 py-2.5 text-xs text-slate-600">
-              業務日を選択すると、予定シフト登録メンバーが自動でチェックされます。
-            </div>
+            <!-- =========================================================== -->
+            <!-- ステップ 3: イレギュラー請求・備考・送信 -->
+            <!-- =========================================================== -->
+            <div class="py-5 space-y-4">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-forest-600 text-white text-[11px] font-extrabold shrink-0">3</span>
+                <h3 class="text-sm font-extrabold text-stone-900">イレギュラー請求・備考・送信</h3>
+              </div>
 
-            <!-- 参加者選択 & 学年別アコーディオンリスト -->
-            <div>
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
-                <label class="block text-xs font-bold text-slate-700">
-                  実際の参加者と交通費ルート
-                </label>
-                <div class="flex items-center gap-2">
-                  <button type="button" onclick="toggleAllGradeAccordions(true)" class="text-[11px] font-semibold text-brand-600 hover:underline">すべて開く</button>
-                  <span class="text-slate-300">|</span>
-                  <button type="button" onclick="toggleAllGradeAccordions(false)" class="text-[11px] font-semibold text-slate-500 hover:underline">すべて閉じる</button>
+              <!-- イレギュラー請求（初期状態0行：追加ボタン押下時のみ展開） -->
+              <div class="bg-stone-50/80 border border-stone-200/80 rounded-xl p-3.5 sm:p-4 space-y-2.5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-xs font-bold text-stone-800">イレギュラー請求（名簿外・食券代・立て替え等）</span>
+                    <details>
+                      <summary class="list-none inline-flex items-center gap-1 text-[11px] text-stone-400 hover:text-stone-700 cursor-pointer select-none">
+                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <circle cx="12" cy="12" r="10" />
+                          <line x1="12" y1="16" x2="12" y2="12" />
+                          <line x1="12" y1="8" x2="12.01" y2="8" />
+                        </svg>
+                        <span>入力例を見る</span>
+                      </summary>
+                      <div class="mt-1.5 text-[11px] text-stone-600 bg-white border border-stone-200/80 rounded-lg p-2.5 shadow-2xs leading-relaxed">
+                        名簿にない体験参加者分の交通費や、業務中の緊急立て替え等がある場合に「＋ イレギュラー請求を追加」から入力してください。
+                      </div>
+                    </details>
+                  </div>
+                  <button type="button" onclick="addIrregularClaimRow()"
+                    class="self-start sm:self-auto shrink-0 px-3 py-1.5 rounded-xl border border-stone-300 bg-white hover:bg-stone-100/80 text-stone-700 font-bold text-xs shadow-2xs whitespace-nowrap transition active:scale-[0.99]">
+                    ＋ イレギュラー請求を追加
+                  </button>
+                </div>
+                <p class="text-[11px] text-stone-500 leading-relaxed">
+                  食券代などを後から追加請求したいだけの場合は、ステップ1の業務日で「緊急・予定外業務」を選び、ここから入力して送信してください。
+                </p>
+
+                <!-- 動的イレギュラー請求行コンテナ（初期0行） -->
+                <div id="irregular-claims-container" class="space-y-2">
+                  <!-- JS (initIrregularClaimsRows / addIrregularClaimRow) で行を動的生成 -->
                 </div>
               </div>
 
-              <!-- 200名対応クイック検索 ＆ インタラクティブ・サジェスト即追加UI -->
-              <div class="relative mb-3">
-                <input id="participant-search" type="search" autocomplete="off"
-                  oninput="handleParticipantSearchInput()"
-                  onfocus="handleParticipantSearchInput()"
-                  onblur="hideSuggestListDelayed('participant-suggest-list')"
-                  placeholder="🔍 氏名・ふりがな・LINE名・キャンプネーム・学年で即参加追加..."
-                  class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 text-xs sm:text-sm focus:bg-white focus:border-brand-500 focus:ring-2 focus:ring-brand-100 focus:outline-none" />
-                <div id="participant-suggest-list"
-                  class="hidden absolute left-0 right-0 z-30 mt-1 max-h-60 overflow-y-auto bg-white border border-slate-200 rounded-xl shadow-xl divide-y divide-slate-100">
+              <!-- リアルタイム集計プレビュー -->
+              <div class="bg-stone-50 border border-stone-200/80 rounded-xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="space-y-0.5">
+                  <div class="text-xs text-stone-600 font-semibold">
+                    選択中の参加人数: <span id="preview-participant-count" class="text-base font-extrabold text-stone-900">0</span> 名
+                  </div>
+                  <div id="preview-irregular-badge" class="hidden text-[11px] text-stone-600 font-semibold">
+                    ＋ イレギュラー請求 (<span id="preview-irregular-count">0</span>件): ¥<span id="preview-irregular-amount">0</span>
+                  </div>
+                </div>
+                <div class="text-right">
+                  <span class="text-xs text-stone-500 font-semibold">合計請求予定額:</span>
+                  <span id="preview-total-amount" class="text-xl font-extrabold text-brand-700 ml-1">¥0</span>
                 </div>
               </div>
 
-            <!-- 選択中のメンバー（上部完結型：ルート変更・自由入力・✖欠席理由入力がここで完結） -->
-            <div id="selected-members-box" class="hidden bg-brand-50/50 ring-1 ring-brand-200/70 rounded-2xl p-3.5 space-y-2.5 mb-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs font-extrabold text-brand-900">✅ 参加メンバー・交通費設定（<span id="selected-chips-count" class="font-extrabold">0</span> 名）</span>
-                <span class="text-[11px] text-slate-500">※ここでルート変更・欠席処理がすべて完結します</span>
+              <!-- 備考 -->
+              <div>
+                <label class="block text-xs font-bold text-stone-700 mb-1.5">備考・連絡事項（任意）</label>
+                <input id="shift-remarks" type="text" placeholder="補足事項があれば入力してください"
+                  class="w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2.5 text-sm text-stone-900 focus:border-forest-600 focus:outline-none" />
               </div>
-              <div id="selected-chips-container" class="space-y-2"></div>
-              <div id="absent-chips-container" class="space-y-2"></div>
-            </div>
 
-            <!-- 学年別アコーディオン描画コンテナ -->
-            <div id="participants-accordion-container" class="space-y-2">
-                <!-- JSで grade ごとのアコーディオンを動的生成 -->
-              </div>
-            </div>
-
-            <!-- イレギュラー請求・名簿外対応UI (クリーンUI化・圧迫感軽減) -->
-            <div class="bg-slate-50/80 rounded-2xl p-4 sm:p-5 space-y-3 ring-1 ring-slate-200/60">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div class="flex items-center gap-2 flex-wrap">
-                  <h3 class="text-xs sm:text-sm font-bold text-slate-800">イレギュラー請求（名簿外・特殊立て替え等）</h3>
-                  <details>
-                    <summary class="list-none inline-flex items-center gap-1 text-[11px] text-slate-400 hover:text-slate-600 cursor-pointer select-none">
-                      <span>ℹ️ 入力例を見る</span>
-                    </summary>
-                    <div class="mt-1.5 text-[11px] text-slate-500 bg-white rounded-lg p-2.5 shadow-2xs">
-                      名簿にない体験参加者分の交通費や、業務中の緊急立て替え等がある場合に記入してください。複数件ある場合は「＋ イレギュラー請求を追加」で行を増やせます。
-                    </div>
-                  </details>
-                </div>
-                <button type="button" onclick="addIrregularClaimRow()"
-                  class="self-start sm:self-auto shrink-0 px-3 py-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-2xs transition active:scale-[0.99]">
-                  ＋ イレギュラー請求を追加
+              <!-- Primary送信ボタン -->
+              <div class="pt-1">
+                <button id="btn-submit-shift" type="submit"
+                  class="w-full py-3.5 px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-sm transition active:scale-[0.99]">
+                  業務完了報告を送信する
                 </button>
               </div>
-
-              <!-- 動的イレギュラー請求行コンテナ -->
-              <div id="irregular-claims-container" class="space-y-2">
-                <!-- JS (initIrregularClaimsRows / addIrregularClaimRow) で行を動的生成 -->
-              </div>
-            </div>
-
-            <!-- リアルタイム集計プレビュー -->
-            <div class="bg-slate-50 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 ring-1 ring-slate-200/70">
-              <div class="space-y-0.5">
-                <div class="text-xs text-slate-600 font-semibold">
-                  選択中の参加人数: <span id="preview-participant-count" class="text-base font-extrabold text-slate-900">0</span> 名
-                </div>
-                <div id="preview-irregular-badge" class="hidden text-[11px] text-slate-600 font-semibold">
-                  ＋ イレギュラー請求 (<span id="preview-irregular-count">0</span>件): ¥<span id="preview-irregular-amount">0</span>
-                </div>
-              </div>
-              <div class="text-right">
-                <span class="text-xs text-slate-500 font-semibold">合計請求予定額:</span>
-                <span id="preview-total-amount" class="text-xl font-extrabold text-brand-700 ml-1">¥0</span>
-              </div>
-            </div>
-
-            <!-- 備考 -->
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1.5">備考・連絡事項（任意）</label>
-              <input id="shift-remarks" type="text" placeholder="補足事項があれば入力してください"
-                class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-brand-600 focus:outline-none" />
-            </div>
-
-            <!-- Primary送信ボタン -->
-            <div class="pt-1">
-              <button id="btn-submit-shift" type="submit"
-                class="w-full py-3.5 px-6 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition active:scale-[0.99]">
-                業務完了報告を送信する
-              </button>
             </div>
           </form>
 
-          <!-- 📋 直近の送信履歴（LINE文面再コピー・二重起票防止パネル） -->
-          <div id="recent-shift-reports-panel" class="mt-6 pt-5 border-t border-slate-200/80 space-y-2.5">
+          <!-- 直近の送信履歴（LINE文面再コピー・二重起票防止パネル） -->
+          <div id="recent-shift-reports-panel" class="mt-4 pt-5 border-t border-stone-200/80 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <h3 class="text-xs sm:text-sm font-extrabold text-slate-800">📋 この端末から送信した直近の報告（LINE再コピー・二重送信防止）</h3>
-              <span class="text-[10px] font-semibold text-slate-400">最大3件保存</span>
+              <h3 class="flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-stone-800">
+                <svg class="w-4 h-4 text-stone-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+                <span>この端末から送信した直近の報告</span>
+              </h3>
+              <span class="text-[10px] font-semibold text-stone-400 whitespace-nowrap">最大3件保存</span>
             </div>
-            <p class="text-[11px] text-slate-500 leading-relaxed">
-              LINEへの貼り付け前に画面を閉じてしまっても、再度報告を送信する必要はありません。下のボタンからいつでもLINE送信文面を再表示・コピーできます。
+            <p class="text-[11px] text-stone-500 leading-relaxed">
+              LINEへの貼り付け前に画面を閉じてしまっても再送信は不要です。下のボタンからいつでもLINE文面を再表示・コピーできます。
             </p>
             <div id="recent-shift-reports-list" class="space-y-2">
               <!-- JS (renderRecentShiftReportsHistory) で描画 -->
@@ -1016,81 +1226,99 @@
       <!-- ================================================================= -->
       <!-- TAB 2: 🏆 メンバー貢献度（参加ランキング） (一般メンバー時は次回優先カウント列完全非表示) -->
       <!-- ================================================================= -->
-      <section id="tab-leaderboard" class="tab-panel hidden space-y-4">
-        <p class="text-[11px] text-slate-500 bg-slate-100/80 rounded-xl px-3.5 py-2">※最新データを取得するため、読み込みに数秒かかる場合があります</p>
-        <div class="bg-white rounded-2xl ring-1 ring-slate-200/80 p-5 sm:p-6 shadow-xs space-y-4">
-          <div class="flex items-center justify-between gap-2">
+      <section id="tab-leaderboard" class="tab-panel hidden space-y-3">
+        <!-- ヘッダー -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h2 class="flex items-center gap-2 text-base sm:text-lg font-extrabold text-stone-900 tracking-tight">
+              <svg class="w-5 h-5 text-brand-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+                <path d="M4 22h16" />
+                <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+                <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+              </svg>
+              <span class="truncate">業務参加回数 (2026.9〜)</span>
+            </h2>
+            <p id="leaderboard-subtitle" class="text-[11px] text-stone-500 mt-0.5 truncate">
+              業務への累計参加回数ランキング
+            </p>
+          </div>
+          <button id="btn-leaderboard-refresh" type="button" onclick="loadLeaderboard()" class="dwc-spring-press shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-stone-200/90 bg-white text-xs font-semibold text-stone-700 hover:bg-stone-50 shadow-2xs whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed transition"><span data-refresh-icon class="inline-block">↻</span><span data-refresh-label>更新</span></button>
+        </div>
+
+        <!-- スリムな集計ルール折りたたみリンク -->
+        <details class="group">
+          <summary class="list-none inline-flex items-center gap-1.5 cursor-pointer select-none text-[11px] font-semibold text-stone-500 hover:text-stone-800 transition">
+            <svg class="w-3.5 h-3.5 text-stone-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="16" x2="12" y2="12" />
+              <line x1="12" y1="8" x2="12.01" y2="8" />
+            </svg>
+            <span>2026年9月以前の活動実績・集計ルールについて</span>
+            <svg class="w-3 h-3 text-stone-400 transition-transform group-open:rotate-180 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </summary>
+          <div class="mt-2 bg-white border border-stone-200/90 rounded-xl p-3.5 space-y-2 text-[11px] sm:text-xs text-stone-600 leading-relaxed shadow-2xs">
             <div>
-              <h2 class="text-base sm:text-lg font-bold text-slate-900">🏆 業務参加回数(2026年9月1日～)</h2>
-              <p id="leaderboard-subtitle" class="text-xs text-slate-400 mt-0.5">
-                業務への累計参加回数ランキング
-              </p>
+              <span class="font-bold text-stone-900">① なぜ2026年9月1日からの集計なのか：</span>
+              旧体制（2026年8月以前）はシフト予定と実際の参加・代打・欠席の正確な突合データが残っておらず、全員を同じ基準で公平に算出することが困難だったため、新システム稼働後の<strong>2026年9月1日以降の業務完了報告分</strong>からを公式集計対象としています。
             </div>
-            <button id="btn-leaderboard-refresh" type="button" onclick="loadLeaderboard()" class="dwc-spring-press shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50 whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed transition"><span data-refresh-icon class="inline-block">↻</span><span data-refresh-label>更新</span></button>
-          </div>
-
-          <!-- 改修2: 2026年9月以前の活動実績・集計ルールについての説明アコーディオン -->
-          <details class="group bg-amber-50/70 ring-1 ring-amber-200/80 rounded-2xl px-3.5 py-2.5 text-xs">
-            <summary class="list-none flex items-center justify-between gap-2 cursor-pointer select-none font-bold text-amber-950 text-[11px] sm:text-xs">
-              <span>ℹ️ 2026年9月以前の活動実績・集計ルールについて（タップで開く）</span>
-              <span class="text-amber-600 transition-transform group-open:rotate-180 shrink-0">▼</span>
-            </summary>
-            <div class="mt-2.5 pt-2.5 border-t border-amber-200/70 space-y-2 text-[11px] sm:text-xs text-slate-700 leading-relaxed">
-              <div>
-                <span class="font-extrabold text-slate-900">① なぜ2026年9月1日からの集計なのか：</span>
-                旧体制（2026年8月以前）はシフト予定と実際の参加・代打・欠席の正確な突合データが残っておらず、全員を同じ基準で公平に算出することが困難だったため、新システム稼働後の<strong>2026年9月1日以降の業務完了報告分</strong>からを公式集計対象としています。
-              </div>
-              <div>
-                <span class="font-extrabold text-slate-900">② 9月以前の功労メンバーへのリスペクト：</span>
-                2026年8月以前にシフトの穴埋めや業務を積極的に支えてくれた<strong>3回生</strong>には、感謝の証として<strong>特別称号・功労バッジ🎖️</strong>を授与しています。<strong>2回生</strong>の皆さんがこれまでたくさん貢献してくれたことももちろん把握していますが、これから業務やサークル活動を担う中心は2回生であり、今後のさらなる活躍への期待も込めて、その活躍の後に改めて授与させていただきます！
-              </div>
-              <div>
-                <span class="font-extrabold text-slate-900">③ 役職者のカウントについて：</span>
-                幹部・役職者もシステム上は完了報告に伴い自動加算されますが、表彰や優遇は<strong>一般部員の貢献を最優先</strong>としています。
-              </div>
+            <div>
+              <span class="font-bold text-stone-900">② 9月以前の功労メンバーへのリスペクト：</span>
+              2026年8月以前にシフトの穴埋めや業務を積極的に支えてくれた<strong>3回生</strong>には、感謝の証として<strong>特別称号・功労バッジ</strong>を授与しています。<strong>2回生</strong>の皆さんがこれまでたくさん貢献してくれたことももちろん把握していますが、これから業務やサークル活動を担う中心は2回生であり、今後のさらなる活躍への期待も込めて、その活躍の後に改めて授与させていただきます！
             </div>
-          </details>
-
-          <!-- 改修10: 学年別切り替えピルタブ（5種・初期選択 [🏆 総合（現役）]） -->
-          <div id="leaderboard-grade-tabs" class="flex flex-wrap items-center gap-1.5 bg-slate-100/90 p-1.5 rounded-2xl">
-            <button type="button" data-lb-grade="ALL" onclick="setLeaderboardGradeFilter('ALL')"
-              class="dwc-spring-press flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-brand-600 to-amber-500 text-white shadow-xs whitespace-nowrap">
-              🏆 総合（現役）
-            </button>
-            <button type="button" data-lb-grade="1回生" onclick="setLeaderboardGradeFilter('1回生')"
-              class="dwc-spring-press flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-bold bg-white/80 hover:bg-white text-slate-700 whitespace-nowrap">
-              🌱 1回生
-            </button>
-            <button type="button" data-lb-grade="2回生" onclick="setLeaderboardGradeFilter('2回生')"
-              class="dwc-spring-press flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-bold bg-white/80 hover:bg-white text-slate-700 whitespace-nowrap">
-              🌿 2回生
-            </button>
-            <button type="button" data-lb-grade="3回生" onclick="setLeaderboardGradeFilter('3回生')"
-              class="dwc-spring-press flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-bold bg-white/80 hover:bg-white text-slate-700 whitespace-nowrap">
-              🌲 3回生
-            </button>
-            <button type="button" data-lb-grade="4回生" onclick="setLeaderboardGradeFilter('4回生')"
-              class="dwc-spring-press flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-bold bg-white/80 hover:bg-white text-slate-700 whitespace-nowrap">
-              🎓 4回生
-            </button>
+            <div>
+              <span class="font-bold text-stone-900">③ 役職者のカウントについて：</span>
+              幹部・役職者もシステム上は完了報告に伴い自動加算されますが、表彰や優遇は<strong>一般部員の貢献を最優先</strong>としています。
+            </div>
           </div>
+        </details>
 
-          <!-- 改修10: 自分の現在の順位（総合 ＆ 学年内）常設ハイライトバー -->
-          <div id="leaderboard-my-rank-bar" class="bg-gradient-to-r from-brand-50 via-amber-50/80 to-sky-50/70 ring-1 ring-brand-200/90 rounded-2xl px-4 py-3 text-xs sm:text-sm font-extrabold text-slate-900 shadow-2xs">
-            順位を集計中...
-          </div>
+        <!-- 学年別切り替えタブ（絵文字なし・スマホ1行完結） -->
+        <div id="leaderboard-grade-tabs" class="grid grid-cols-5 gap-1 bg-stone-200/70 p-1 rounded-xl">
+          <button type="button" data-lb-grade="ALL" onclick="setLeaderboardGradeFilter('ALL')"
+            class="dwc-spring-press py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-extrabold bg-forest-600 text-white shadow-2xs whitespace-nowrap text-center">
+            総合
+          </button>
+          <button type="button" data-lb-grade="1回生" onclick="setLeaderboardGradeFilter('1回生')"
+            class="dwc-spring-press py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold text-stone-600 hover:text-stone-900 whitespace-nowrap text-center">
+            1回生
+          </button>
+          <button type="button" data-lb-grade="2回生" onclick="setLeaderboardGradeFilter('2回生')"
+            class="dwc-spring-press py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold text-stone-600 hover:text-stone-900 whitespace-nowrap text-center">
+            2回生
+          </button>
+          <button type="button" data-lb-grade="3回生" onclick="setLeaderboardGradeFilter('3回生')"
+            class="dwc-spring-press py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold text-stone-600 hover:text-stone-900 whitespace-nowrap text-center">
+            3回生
+          </button>
+          <button type="button" data-lb-grade="4回生" onclick="setLeaderboardGradeFilter('4回生')"
+            class="dwc-spring-press py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold text-stone-600 hover:text-stone-900 whitespace-nowrap text-center">
+            4回生
+          </button>
+        </div>
 
-          <!-- 2回目以降の裏更新ステータス表示スロット -->
-          <div id="leaderboard-refresh-status" class="hidden"></div>
+        <!-- 自分の現在の順位（スリム1行ステータスバー） -->
+        <div id="leaderboard-my-rank-bar" class="bg-brand-50/75 border border-brand-200/80 rounded-xl px-3.5 py-2.5 text-xs font-bold text-stone-800">
+          順位を集計中...
+        </div>
 
+        <!-- 2回目以降の裏更新ステータス表示スロット -->
+        <div id="leaderboard-refresh-status" class="hidden"></div>
+
+        <!-- ランキング表カード -->
+        <div class="bg-white rounded-2xl border border-stone-200/90 shadow-2xs overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
-                <tr id="leaderboard-thead-row" class="border-b border-slate-200 text-xs text-slate-500 uppercase">
+                <tr id="leaderboard-thead-row" class="border-b border-stone-200/90 bg-stone-50/70 text-[11px] font-bold text-stone-500">
                   <!-- JSでロールに応じて列ヘッダーを動的構築（一般Memberには次回優先カウント列のthすら描画しない） -->
                 </tr>
               </thead>
-              <tbody id="leaderboard-tbody" class="divide-y divide-slate-100 text-sm">
+              <tbody id="leaderboard-tbody" class="divide-y divide-stone-100 text-sm">
                 <!-- JSで描画 -->
               </tbody>
             </table>
@@ -3281,39 +3509,51 @@
               </div>
             </div>
 
-            <!-- 右側：シャープなスマッシュ紋章エンブレム（完全インラインSVG） -->
+            <!-- 右側：公式アイコンエンブレム（./smash/apple-touch-icon.png ＋ 読込失敗時インラインSVGフォールバック） -->
             <div class="relative z-10 shrink-0 mr-1 flex items-center justify-center w-24 sm:w-28 h-24 sm:h-28 pointer-events-none">
-              <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_4px_14px_rgba(34,211,238,0.45)]" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <defs>
-                  <linearGradient id="dwcSmashRing" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#22d3ee" />
-                    <stop offset="52%" stop-color="#facc15" />
-                    <stop offset="100%" stop-color="#f43f5e" />
-                  </linearGradient>
-                  <linearGradient id="dwcSmashBlade1" x1="0%" y1="100%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#0891b2" />
-                    <stop offset="65%" stop-color="#67e8f9" />
-                    <stop offset="100%" stop-color="#ffffff" />
-                  </linearGradient>
-                  <linearGradient id="dwcSmashBlade2" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#9f1239" />
-                    <stop offset="65%" stop-color="#fb7185" />
-                    <stop offset="100%" stop-color="#fde047" />
-                  </linearGradient>
-                </defs>
-                <!-- 外周ヘキサゴン＆ターゲットリング -->
-                <polygon points="60,8 104,34 104,86 60,112 16,86 16,34" fill="rgba(2,6,23,0.78)" stroke="url(#dwcSmashRing)" stroke-width="2.4" />
-                <circle cx="60" cy="60" r="36" fill="none" stroke="rgba(34,211,238,0.35)" stroke-width="1.4" stroke-dasharray="6 4" />
-                <circle cx="60" cy="60" r="24" fill="none" stroke="rgba(244,63,94,0.4)" stroke-width="1.2" />
-                <!-- 交差スマッシュ斬撃 -->
-                <path d="M24,90 L52,54 L98,22 L68,64 Z" fill="url(#dwcSmashBlade1)" opacity="0.95" />
-                <path d="M22,26 L66,54 L96,94 L54,66 Z" fill="url(#dwcSmashBlade2)" opacity="0.95" />
-                <!-- 中央衝撃スパーク -->
-                <polygon points="60,38 66,54 82,60 66,66 60,82 54,66 38,60 54,54" fill="#fef08a" stroke="#0f172a" stroke-width="1.6" />
-                <circle cx="60" cy="60" r="5" fill="#ffffff" />
-                <!-- 衝撃の四隅アクセント -->
-                <path d="M60,16 L60,24 M60,96 L60,104 M16,60 L24,60 M96,60 L104,60" stroke="#fde047" stroke-width="2" stroke-linecap="round" opacity="0.85" />
-              </svg>
+              <div class="w-[84px] sm:w-[96px] aspect-square rotate-3 group-hover:rotate-0 group-hover:scale-105 transition-transform duration-300 rounded-2xl overflow-hidden bg-slate-950 border-2 border-cyan-400/75 ring-1 ring-amber-300/35 shadow-[0_10px_26px_rgba(2,6,23,0.9),0_0_18px_rgba(34,211,238,0.32)] relative">
+                <img
+                  src="./smash/icons/apple-touch-icon.png"
+                  alt="ZERO-SUM SMASH"
+                  class="relative z-10 w-full h-full object-cover"
+                  onerror="this.style.display='none';if(this.nextElementSibling){this.nextElementSibling.style.display='flex';}"
+                />
+                <div data-dwc-svg-fallback="1" style="display:none;" class="absolute inset-0 z-0 flex items-center justify-center p-1">
+                  <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_4px_14px_rgba(34,211,238,0.45)]" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="dwcSmashRing" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#22d3ee" />
+                        <stop offset="52%" stop-color="#facc15" />
+                        <stop offset="100%" stop-color="#f43f5e" />
+                      </linearGradient>
+                      <linearGradient id="dwcSmashBlade1" x1="0%" y1="100%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#0891b2" />
+                        <stop offset="65%" stop-color="#67e8f9" />
+                        <stop offset="100%" stop-color="#ffffff" />
+                      </linearGradient>
+                      <linearGradient id="dwcSmashBlade2" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#9f1239" />
+                        <stop offset="65%" stop-color="#fb7185" />
+                        <stop offset="100%" stop-color="#fde047" />
+                      </linearGradient>
+                    </defs>
+                    <!-- 外周ヘキサゴン＆ターゲットリング -->
+                    <polygon points="60,8 104,34 104,86 60,112 16,86 16,34" fill="rgba(2,6,23,0.78)" stroke="url(#dwcSmashRing)" stroke-width="2.4" />
+                    <circle cx="60" cy="60" r="36" fill="none" stroke="rgba(34,211,238,0.35)" stroke-width="1.4" stroke-dasharray="6 4" />
+                    <circle cx="60" cy="60" r="24" fill="none" stroke="rgba(244,63,94,0.4)" stroke-width="1.2" />
+                    <!-- 交差スマッシュ斬撃 -->
+                    <path d="M24,90 L52,54 L98,22 L68,64 Z" fill="url(#dwcSmashBlade1)" opacity="0.95" />
+                    <path d="M22,26 L66,54 L96,94 L54,66 Z" fill="url(#dwcSmashBlade2)" opacity="0.95" />
+                    <!-- 中央衝撃スパーク -->
+                    <polygon points="60,38 66,54 82,60 66,66 60,82 54,66 38,60 54,54" fill="#fef08a" stroke="#0f172a" stroke-width="1.6" />
+                    <circle cx="60" cy="60" r="5" fill="#ffffff" />
+                    <!-- 衝撃の四隅アクセント -->
+                    <path d="M60,16 L60,24 M60,96 L60,104 M16,60 L24,60 M96,60 L104,60" stroke="#fde047" stroke-width="2" stroke-linecap="round" opacity="0.85" />
+                  </svg>
+                </div>
+                <!-- 微細な内側光沢＆暗紺背景馴染ませオーバーレイ -->
+                <div class="pointer-events-none absolute inset-0 z-20 rounded-2xl ring-1 ring-inset ring-white/15 bg-gradient-to-tr from-slate-950/35 via-transparent to-cyan-300/10"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -17103,8 +17343,8 @@
           if (pendingBanner) {
             pendingBanner.classList.toggle('hidden', !(APP_STATE.user && APP_STATE.user.role === 'Member (要確認)'));
           }
-          document.body.style.backgroundColor = '#f8fafc';
-          document.documentElement.style.backgroundColor = '#f8fafc';
+          document.body.style.backgroundColor = '#FAF7F2';
+          document.documentElement.style.backgroundColor = '#FAF7F2';
           if (themeMeta) themeMeta.setAttribute('content', '#ea580c');
         }
       }
@@ -17275,12 +17515,37 @@
       return html + '</div>';
     }
 
-    /** シンプル・インライン型ローディング表示（初回取得・空コンテナ用・絵文字なし・1行表示） */
+    /** オリジナル・ミニマルSVGカエル（跳躍＋影アニメーション付き・絵文字不使用） */
+    function renderFrogLoaderSvg(size = 'md') {
+      const sizeClass = size === 'sm' ? 'w-9 h-9' : 'w-12 h-12';
+      return `
+        <svg class="${sizeClass} overflow-visible shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <ellipse class="dwc-frog-shadow" cx="24" cy="43" rx="12" ry="3" fill="#1C1917" />
+          <g class="dwc-frog-hop">
+            <ellipse cx="14" cy="36" rx="5.5" ry="3.2" fill="#244a3f" />
+            <ellipse cx="34" cy="36" rx="5.5" ry="3.2" fill="#244a3f" />
+            <ellipse cx="24" cy="29" rx="13.5" ry="10.5" fill="#2f5d50" />
+            <ellipse cx="24" cy="32.5" rx="8.5" ry="5.5" fill="#dfece7" />
+            <circle cx="16.5" cy="18.5" r="5.2" fill="#2f5d50" />
+            <circle cx="31.5" cy="18.5" r="5.2" fill="#2f5d50" />
+            <circle cx="16.5" cy="18.2" r="3.2" fill="#ffffff" />
+            <circle cx="31.5" cy="18.2" r="3.2" fill="#ffffff" />
+            <circle cx="17" cy="18.2" r="1.6" fill="#1C1917" />
+            <circle cx="31" cy="18.2" r="1.6" fill="#1C1917" />
+            <ellipse cx="13.5" cy="26.5" rx="2.3" ry="1.4" fill="#fb923c" fill-opacity="0.45" />
+            <ellipse cx="34.5" cy="26.5" rx="2.3" ry="1.4" fill="#fb923c" fill-opacity="0.45" />
+            <path d="M20 26.5 Q24 29.5 28 26.5" stroke="#1C1917" stroke-width="1.6" stroke-linecap="round" fill="none" />
+          </g>
+        </svg>
+      `;
+    }
+
+    /** シンプル・インライン型ローディング表示（カエルぴょんぴょんSVG＋1行テキスト・絵文字不使用） */
     function renderInlineLoader(message = 'データを取得中...') {
       return `
         <div class="flex items-center justify-center gap-2.5 py-8 px-4">
-          <span class="w-5 h-5 border-2 border-brand-600 border-t-transparent rounded-full animate-spin shrink-0" aria-hidden="true"></span>
-          <span class="text-xs sm:text-sm font-medium text-slate-500 whitespace-nowrap">${escapeHtml(message)}</span>
+          ${renderFrogLoaderSvg('sm')}
+          <span class="text-xs sm:text-sm font-medium text-stone-500 whitespace-nowrap">${escapeHtml(message)}</span>
         </div>
       `;
     }
@@ -18207,19 +18472,19 @@
       }
       animateNumberCountUp('home-reward-points', Number(ctx.reward_points || 0), { useLocale: false });
 
-      // キャンプネーム表示
+      // キャンプネーム表示（アイコンはHTMLのSVGで描画）
       const campNameDisplay = document.getElementById('home-camp-name-display');
       if (campNameDisplay) {
         const cn = String(ctx.camp_name || '').trim();
-        campNameDisplay.textContent = cn ? `🏕️ ${cn}` : '🏕️ キャンプネーム未設定';
+        campNameDisplay.textContent = cn || 'キャンプネーム未設定';
       }
 
-      // LINE表示名バッジ（設定済みの場合のみ表示）
+      // LINE表示名バッジ（設定済みの場合のみ表示・インラインSVG）
       const lineNameDisplay = document.getElementById('home-line-name-display');
       if (lineNameDisplay) {
         const ln = String(ctx.line_name || '').trim();
         if (ln) {
-          lineNameDisplay.textContent = `💬 LINE: ${ln}`;
+          lineNameDisplay.innerHTML = `<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" /></svg><span>LINE: ${escapeHtml(ln)}</span>`;
           lineNameDisplay.classList.remove('hidden');
           lineNameDisplay.classList.add('inline-flex');
         } else {
@@ -18235,10 +18500,10 @@
       const selTitle = String(ctx.selected_title || '').trim();
       if (titleBadgeEl) {
         if (selTitle) {
-          titleBadgeEl.textContent = `🎖️ ${selTitle}`;
+          titleBadgeEl.innerHTML = `<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6" /><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11" /></svg><span>${escapeHtml(selTitle)}</span>`;
           titleBadgeEl.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-gradient-to-r from-amber-300 to-yellow-200 text-slate-900 shadow-2xs';
         } else {
-          titleBadgeEl.textContent = '🎖️ 称号未設定';
+          titleBadgeEl.textContent = '称号未設定';
           titleBadgeEl.className = 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-slate-300 ring-1 ring-white/15';
         }
       }
@@ -18261,21 +18526,22 @@
       if (shiftsBox) {
         const shifts = Array.isArray(ctx.upcoming_shifts) ? ctx.upcoming_shifts : (ctx.next_shift ? [ctx.next_shift] : []);
         if (shifts.length === 0) {
-          shiftsBox.innerHTML = '<div class="text-xs text-slate-400">現在予定されているシフトはありません</div>';
+          shiftsBox.innerHTML = '<div class="text-xs text-stone-400">現在予定されているシフトはありません</div>';
         } else {
+          const calIconSvg = '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" /></svg>';
           const rowsHtml = shifts.map((s, i) => {
             const gcalUrl = buildGoogleCalendarUrlForShift(s);
             return `
               <div class="dwc-spring-press flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 ${
-                i === 0 ? 'bg-brand-50/90 ring-1 ring-brand-200' : 'bg-slate-50 ring-1 ring-slate-200/60'
+                i === 0 ? 'bg-forest-50/75 border border-forest-200/80' : 'bg-stone-50 border border-stone-200/70'
               } rounded-xl px-3.5 py-2.5">
                 <div class="flex items-center gap-2 min-w-0">
-                  <span class="text-base shrink-0">${i === 0 ? '⭐' : '📌'}</span>
-                  <span class="text-xs sm:text-sm font-extrabold text-slate-800 truncate">${escapeHtml(s)}</span>
-                  ${i === 0 ? '<span class="shrink-0 px-2 py-0.5 rounded-full bg-brand-600 text-white text-[10px] font-extrabold">次回</span>' : ''}
+                  <span class="${i === 0 ? 'text-forest-600' : 'text-stone-400'}">${calIconSvg}</span>
+                  <span class="text-xs sm:text-sm font-extrabold text-stone-800 break-words">${escapeHtml(s)}</span>
+                  ${i === 0 ? '<span class="shrink-0 px-2 py-0.5 rounded-full bg-forest-600 text-white text-[10px] font-bold whitespace-nowrap">次回</span>' : ''}
                 </div>
                 <a href="${escapeHtml(gcalUrl)}" target="_blank" rel="noopener noreferrer"
-                  class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-sky-50 text-sky-700 ring-1 ring-sky-200 text-[11px] font-extrabold shadow-2xs transition active:scale-95">
+                  class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-stone-50 text-forest-700 border border-stone-200 text-[11px] font-bold shadow-2xs whitespace-nowrap transition active:scale-95">
                   <span>＋ カレンダーに登録</span>
                 </a>
               </div>
@@ -18285,8 +18551,17 @@
           const shortcutHtml = `
             <div class="pt-1 flex justify-end">
               <button type="button" onclick="switchTab('shift')"
-                class="inline-flex items-center gap-1 text-xs font-extrabold text-brand-700 hover:text-brand-800 bg-brand-50 hover:bg-brand-100/80 px-3 py-1.5 rounded-xl ring-1 ring-brand-200/80 transition active:scale-95">
-                <span>📝 業務完了報告へ進む ➔</span>
+                class="inline-flex items-center gap-1.5 text-xs font-bold text-brand-700 hover:text-brand-800 bg-brand-50 hover:bg-brand-100/80 px-3 py-1.5 rounded-xl border border-brand-200/80 whitespace-nowrap transition active:scale-95">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+                  <rect x="9" y="3" width="6" height="4" rx="1" />
+                  <path d="M9 14l2 2 4-4" />
+                </svg>
+                <span>業務完了報告へ進む</span>
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
               </button>
             </div>
           `;
@@ -18405,17 +18680,18 @@
             }">
             <span class="shrink-0 w-12 h-12 rounded-full bg-gradient-to-br from-yellow-200 via-amber-400 to-orange-500 ring-2 ring-amber-300 shadow-[inset_0_2px_3px_rgba(255,255,255,0.7),0_3px_6px_rgba(180,83,9,0.35)] flex items-center justify-center text-2xl leading-none">${escapeHtml(bIcon)}</span>
             <div class="min-w-0 flex-1">
-              ${isEquipped ? '<span class="inline-block mb-0.5 px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 text-white text-[9px] font-black tracking-wider shadow-2xs">👑 MAIN TITLE</span>' : ''}
+              ${isEquipped ? '<span class="inline-block mb-0.5 px-2 py-0.5 rounded-full bg-brand-600 text-white text-[9px] font-black tracking-wider shadow-2xs">MAIN TITLE</span>' : ''}
               <div class="flex items-center justify-between gap-1">
-                <span class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${escapeHtml(bName)}</span>
+                <span class="text-xs sm:text-sm font-extrabold text-stone-900 truncate">${escapeHtml(bName)}</span>
                 ${isEquipped ? '' : '<span class="shrink-0 text-[10px] font-bold text-brand-600">装着する</span>'}
               </div>
-              <p class="text-[10px] text-slate-600 mt-0.5 leading-snug">${escapeHtml(b.description || '')}</p>
+              <p class="text-[10px] text-stone-600 mt-0.5 leading-snug">${escapeHtml(b.description || '')}</p>
             </div>
           </button>
         `;
       }).join('');
 
+      const lockSvg = '<svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>';
       const lockedHtml = lockedSilhouetteBadges.map(b => {
         const cType = String(b.condition_type || '').trim();
         let defaultCond;
@@ -18432,14 +18708,14 @@
         }
         const condText = String(b.description || defaultCond).trim();
         return `
-          <div class="rounded-2xl p-3 bg-gradient-to-br from-slate-200/80 via-slate-100/80 to-slate-200/70 backdrop-blur-sm ring-1 ring-slate-300/80 border border-dashed border-slate-400/60 flex items-start gap-3 select-none">
-            <span class="shrink-0 w-12 h-12 rounded-full bg-gradient-to-br from-slate-400/80 to-slate-600/80 ring-2 ring-slate-300/70 shadow-inner flex items-center justify-center text-xl leading-none">🔒</span>
+          <div class="rounded-2xl p-3 bg-stone-100/80 border border-dashed border-stone-300 flex items-start gap-3 select-none">
+            <span class="shrink-0 w-12 h-12 rounded-full bg-stone-400/80 ring-2 ring-stone-200 shadow-inner flex items-center justify-center">${lockSvg}</span>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-1">
-                <span class="text-xs sm:text-sm font-extrabold text-slate-600 truncate">🔒 ？？？</span>
-                <span class="shrink-0 px-1.5 py-0.5 rounded bg-slate-300/80 text-slate-600 text-[9px] font-bold">未獲得</span>
+                <span class="text-xs sm:text-sm font-extrabold text-stone-500 truncate">？？？</span>
+                <span class="shrink-0 px-1.5 py-0.5 rounded bg-stone-200/90 text-stone-600 text-[9px] font-bold">未獲得</span>
               </div>
-              <p class="text-[10px] text-slate-600 mt-0.5 leading-snug">獲得条件：${escapeHtml(condText)}</p>
+              <p class="text-[10px] text-stone-500 mt-0.5 leading-snug">獲得条件：${escapeHtml(condText)}</p>
             </div>
           </div>
         `;
@@ -18704,8 +18980,8 @@
       const btn = document.getElementById('btn-calendar-filter-mine');
       if (btn) {
         btn.className = APP_STATE.calendarFilterMine
-          ? 'shrink-0 px-3 py-1.5 rounded-xl border border-brand-600 bg-brand-600 text-white text-xs font-bold shadow-xs transition'
-          : 'shrink-0 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-600 hover:bg-slate-50 transition';
+          ? 'shrink-0 px-3.5 py-2 rounded-xl border border-forest-600 bg-forest-600 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-2xs whitespace-nowrap transition active:scale-[0.99]'
+          : 'shrink-0 px-3.5 py-2 rounded-xl border border-stone-200/90 bg-white text-stone-700 hover:bg-stone-50 text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-2xs whitespace-nowrap transition active:scale-[0.99]';
       }
       renderShiftCalendarCards();
     }
@@ -18713,7 +18989,6 @@
     async function loadShiftCalendarView() {
       const container = document.getElementById('calendar-table-container');
       const meta = document.getElementById('calendar-meta');
-      const statusEl = document.getElementById('calendar-refresh-status');
       if (!container) return;
 
       const reqId = (loadShiftCalendarView.__reqId || 0) + 1;
@@ -18722,13 +18997,6 @@
 
       if (!hasExistingData) {
         container.innerHTML = renderInlineLoader('データを取得中...');
-        if (statusEl) {
-          statusEl.classList.add('hidden');
-          statusEl.innerHTML = '';
-        }
-      } else if (statusEl) {
-        statusEl.innerHTML = renderInlineRefreshBadge('最新データを取得中...');
-        statusEl.classList.remove('hidden');
       }
       setRefreshButtonState('btn-calendar-refresh', true, '更新中...', '更新');
 
@@ -18740,17 +19008,13 @@
       } catch (err) {
         if (loadShiftCalendarView.__reqId !== reqId) return;
         if (!APP_STATE.calendarData) {
-          container.innerHTML = `<div class="p-6 text-center text-xs text-rose-500">シフト表の取得に失敗しました: ${escapeHtml(err.message)}</div>`;
+          container.innerHTML = `<div class="p-6 text-center text-xs text-rose-500 bg-white border border-stone-200/90 rounded-2xl">シフト表の取得に失敗しました: ${escapeHtml(err.message)}</div>`;
           if (meta) meta.textContent = '';
         } else {
           showToast('シフト表の更新に失敗しました: ' + (err.message || ''), 'error');
         }
       } finally {
         if (loadShiftCalendarView.__reqId === reqId) {
-          if (statusEl) {
-            statusEl.classList.add('hidden');
-            statusEl.innerHTML = '';
-          }
           setRefreshButtonState('btn-calendar-refresh', false, '更新中...', '更新');
         }
       }
@@ -18911,7 +19175,7 @@
       const rows = data && Array.isArray(data.rows) ? data.rows : [];
       const chiefsMap = (data && data.chiefs && typeof data.chiefs === 'object') ? data.chiefs : {};
       if (rows.length === 0) {
-        container.innerHTML = '<div class="p-6 text-center text-xs text-slate-400 bg-slate-50 rounded-2xl">確定済みのシフトはまだ登録されていません。</div>';
+        container.innerHTML = '<div class="p-6 text-center text-xs text-stone-400 bg-white border border-stone-200/90 rounded-2xl">確定済みのシフトはまだ登録されていません。</div>';
         if (meta) meta.textContent = '';
         return;
       }
@@ -18928,6 +19192,8 @@
           rosterByNormName.set(normalizeNameClient(u.name), u);
         }
       });
+
+      const checkSvg = '<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>';
 
       let visibleCount = 0;
       const cardsHtml = rows.map(r => {
@@ -18959,49 +19225,53 @@
         visibleCount++;
         const safeJsSlot = escapeHtml(slot.replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
         const memberPills = members.length === 0
-          ? '<span class="text-xs text-slate-400">参加者未登録</span>'
+          ? '<span class="text-xs text-stone-400">参加者未登録</span>'
           : members.map(name => {
               const isMe = myNorm && normalizeNameClient(name) === myNorm;
               const isChief = hasActiveChief && normalizeNameClient(name) === chiefNorm;
               if (isMe && isChief) {
-                return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-600 text-white text-xs font-extrabold shadow-2xs">⭐ ${escapeHtml(name)}${renderShiftChiefBadgeHtml(true)}</span>`;
+                return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-forest-600 text-white text-xs font-extrabold shadow-2xs">${checkSvg}<span>${escapeHtml(name)}</span>${renderShiftChiefBadgeHtml(true)}</span>`;
               }
               if (isMe) {
-                return `<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-brand-600 text-white text-xs font-extrabold shadow-2xs">⭐ ${escapeHtml(name)}</span>`;
+                return `<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-forest-600 text-white text-xs font-extrabold shadow-2xs">${checkSvg}<span>${escapeHtml(name)}</span></span>`;
               }
               if (isChief) {
-                return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-bold shadow-2xs">${escapeHtml(name)}${renderShiftChiefBadgeHtml(false)}</span>`;
+                return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-stone-900 text-white text-xs font-bold shadow-2xs"><span>${escapeHtml(name)}</span>${renderShiftChiefBadgeHtml(false)}</span>`;
               }
-              return `<span class="inline-flex items-center px-3 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-semibold ring-1 ring-slate-200/70">${escapeHtml(name)}</span>`;
+              return `<span class="inline-flex items-center px-3 py-1 rounded-full bg-stone-100 text-stone-800 text-xs font-semibold ring-1 ring-stone-200/80">${escapeHtml(name)}</span>`;
             }).join('');
 
-        const unsetChiefBadgeHtml = (!hasActiveChief && members.length > 0)
-          ? '<span class="shrink-0 px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 ring-1 ring-slate-200/80 text-[10px] font-bold">チーフ未定</span>'
-          : '';
+        const unsetChiefTextHtml = (!hasActiveChief && members.length > 0)
+          ? '<span class="text-[11px] font-medium text-stone-400 whitespace-nowrap">チーフ未定</span>'
+          : '<span></span>';
         const editChiefBtnHtml = canEditChief
-          ? `<button type="button" onclick="openShiftChiefModal('${safeJsSlot}')" class="shrink-0 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-bold shadow-2xs transition active:scale-[0.98]">${hasActiveChief ? 'チーフ変更' : 'チーフ設定'}</button>`
+          ? `<button type="button" onclick="openShiftChiefModal('${safeJsSlot}')" class="shrink-0 px-2.5 py-1 rounded-lg border border-stone-200 bg-stone-50/80 hover:bg-stone-100 text-stone-700 text-[11px] font-bold whitespace-nowrap transition active:scale-[0.98]">${hasActiveChief ? 'チーフ変更' : 'チーフ設定'}</button>`
           : '';
+        const showSecondRow = (!hasActiveChief && members.length > 0) || canEditChief;
 
         return `
-          <div style="animation-delay: ${Math.min(staggerIdx * 0.025, 0.35)}s;" class="dwc-stagger-item dwc-spring-press rounded-2xl p-4 transition ${
+          <div style="animation-delay: ${Math.min(staggerIdx * 0.025, 0.35)}s;" class="dwc-stagger-item rounded-2xl p-4 transition bg-white border ${
             hasMe
-              ? 'bg-brand-50/40 ring-2 ring-brand-400 shadow-xs'
-              : 'bg-white ring-1 ring-slate-200/80 shadow-2xs'
+              ? 'border-stone-200/90 border-l-4 border-l-forest-600 shadow-xs'
+              : 'border-stone-200/90 shadow-2xs'
           } space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0 flex-1">
-                <span class="text-base leading-none">${hasMe ? '⭐' : '📅'}</span>
-                <span class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(slot)}</span>
-                ${unsetChiefBadgeHtml}
+            <!-- 1段目：左にフル日付（切れ防止）、右に人数 -->
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="flex items-center gap-2 flex-wrap min-w-0">
+                <span class="text-sm sm:text-[15px] font-extrabold text-stone-900 leading-snug break-words">${escapeHtml(slot)}</span>
+                ${hasMe ? '<span class="shrink-0 px-1.5 py-0.5 rounded bg-forest-50 text-forest-700 ring-1 ring-forest-200 text-[10px] font-bold leading-none whitespace-nowrap">自分</span>' : ''}
               </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                ${editChiefBtnHtml}
-                <span class="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                  hasMe ? 'bg-brand-100 text-brand-800' : 'bg-slate-100 text-slate-600'
-                }">${members.length} 名</span>
-              </div>
+              <span class="shrink-0 px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${
+                hasMe ? 'bg-forest-50 text-forest-700 ring-1 ring-forest-200/80' : 'bg-stone-100 text-stone-600'
+              }">${members.length}名</span>
             </div>
-            <div class="flex flex-wrap gap-1.5">
+            ${showSecondRow ? `
+            <!-- 2段目：左にチーフ状態、右に権限者限定チーフ設定/変更ボタン -->
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              ${unsetChiefTextHtml}
+              ${editChiefBtnHtml}
+            </div>` : ''}
+            <div class="flex flex-wrap gap-1.5 pt-0.5">
               ${memberPills}
             </div>
           </div>
@@ -19009,13 +19279,13 @@
       }).filter(Boolean).join('');
 
       if (!cardsHtml) {
-        container.innerHTML = '<div class="p-6 text-center text-xs text-slate-400 bg-slate-50 rounded-2xl">条件に一致するシフト枠はありません。</div>';
+        container.innerHTML = '<div class="p-6 text-center text-xs text-stone-400 bg-white border border-stone-200/90 rounded-2xl">条件に一致するシフト枠はありません。</div>';
       } else {
         container.innerHTML = cardsHtml;
       }
 
       if (meta) {
-        meta.textContent = `表示中: ${visibleCount} / 全 ${rows.length} 日程（⭐ はあなたの担当シフト）`;
+        meta.textContent = `表示 ${visibleCount} / 全 ${rows.length} 日程`;
       }
     }
 
@@ -19049,7 +19319,7 @@
 
       const emergencyOpt = document.createElement('option');
       emergencyOpt.value = '__EMERGENCY_MANUAL__';
-      emergencyOpt.textContent = '⚠️ 緊急・予定外業務（手動入力）';
+      emergencyOpt.textContent = '緊急・予定外業務（手動入力）';
       selectEl.appendChild(emergencyOpt);
 
       if (prevValue && (slots.includes(prevValue) || prevValue === '__EMERGENCY_MANUAL__')) {
@@ -19567,21 +19837,22 @@
 
     function updatePlannedShiftBanner() {
       const banner = document.getElementById('planned-shifts-banner');
+      if (!banner) return;
       const shiftDate = document.getElementById('shift-date') ? document.getElementById('shift-date').value : '';
       const planned = APP_STATE.plannedMembersForDate;
 
       if (shiftDate === '__EMERGENCY_MANUAL__') {
-        banner.className = 'bg-amber-50 ring-1 ring-amber-200 rounded-xl px-3.5 py-2.5 text-xs text-amber-900 font-medium';
-        banner.textContent = '⚠️ 緊急・予定外業務モード: 予定シフトの照合を行わず、実際に参加したメンバーの交通費・参加回数のみを記録します。';
+        banner.className = 'bg-amber-50/80 border border-amber-200 rounded-xl px-3 py-2 text-xs text-amber-900 font-medium flex items-center gap-1.5';
+        banner.innerHTML = '<svg class="w-3.5 h-3.5 text-amber-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg><span>緊急・予定外業務モード：予定シフトの照合を行わず、実際の参加者・請求内容のみを記録します</span>';
         return;
       }
 
       if (planned.length === 0) {
-        banner.className = 'bg-slate-50 rounded-xl px-3.5 py-2.5 text-xs text-slate-500';
-        banner.textContent = '予定シフト登録なし（参加メンバーをリストから選択してください）';
+        banner.className = 'bg-stone-50 border border-stone-200/70 rounded-xl px-3 py-2 text-xs text-stone-500';
+        banner.textContent = '予定シフト登録なし（下の検索または学年リストから参加者を選択してください）';
       } else {
-        banner.className = 'bg-brand-50/60 ring-1 ring-brand-200/70 rounded-xl px-3.5 py-2.5 text-xs text-slate-700';
-        banner.innerHTML = `<span class="font-bold text-brand-900">予定シフト (${planned.length}名):</span> ${planned.map(escapeHtml).join('、')}`;
+        banner.className = 'bg-forest-50/75 border border-forest-200/80 rounded-xl px-3 py-2 text-xs font-semibold text-forest-800 flex items-center gap-1.5';
+        banner.innerHTML = `<svg class="w-3.5 h-3.5 text-forest-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg><span>予定メンバー ${planned.length}名を自動選択済み（下のカードでルート・欠席を確認してください）</span>`;
       }
     }
 
@@ -19795,13 +20066,13 @@
     }
 
     /**
-     * イレギュラー請求入力行の初期化（初期状態で1行配置） (V5追加)
+     * イレギュラー請求入力行の初期化（初期状態0行：追加ボタン押下時のみ入力行を追加）
      */
     function initIrregularClaimsRows() {
       const container = document.getElementById('irregular-claims-container');
       if (!container) return;
       container.innerHTML = '';
-      addIrregularClaimRow('', '');
+      recalculateShiftPreview();
     }
 
     /**
@@ -19846,7 +20117,7 @@
     }
 
     /**
-     * イレギュラー請求行を削除する（最後の1行の場合は中身をクリア） (V5追加)
+     * イレギュラー請求行を削除する（0行まで折りたたみ可能）
      * @param {HTMLElement} btnEl
      */
     function removeIrregularClaimRow(btnEl) {
@@ -19854,15 +20125,7 @@
       const row = btnEl ? btnEl.closest('.irregular-claim-row') : null;
       if (!container || !row) return;
 
-      const allRows = container.querySelectorAll('.irregular-claim-row');
-      if (allRows.length <= 1) {
-        const noteInput = row.querySelector('.irregular-note-input');
-        const amountInput = row.querySelector('.irregular-amount-input');
-        if (noteInput) noteInput.value = '';
-        if (amountInput) amountInput.value = '';
-      } else {
-        row.remove();
-      }
+      row.remove();
       recalculateShiftPreview();
     }
 
@@ -19999,13 +20262,14 @@
                   </div>
                   <button type="button" onclick="removeParticipantChip(${idx})"
                     title="参加から外す（欠席）"
-                    class="sm:hidden shrink-0 px-2 py-0.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-[11px] font-bold transition">
-                    ✖ 外す
+                    class="sm:hidden shrink-0 inline-flex items-center gap-0.5 px-2 py-0.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-[11px] font-bold transition">
+                    <svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
+                    <span>外す</span>
                   </button>
                 </div>
                 <div class="flex items-center gap-2">
                   <select onchange="handleChipRouteChange(${idx}, this.value)"
-                    class="flex-1 sm:w-auto rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:border-brand-600 focus:bg-white focus:outline-none">
+                    class="flex-1 sm:w-auto rounded-lg border border-stone-300 bg-stone-50 px-2.5 py-1.5 text-xs font-semibold text-stone-700 focus:border-forest-600 focus:bg-white focus:outline-none">
                     ${routeOpts}
                   </select>
                   <input type="number"
@@ -20015,11 +20279,11 @@
                     value="${escapeHtml(currentCustomVal)}"
                     placeholder="金額(円)"
                     oninput="handleChipCustomAmountInput(${idx}, this.value)"
-                    class="${isCustomRoute ? '' : 'hidden '}w-24 rounded-lg border border-brand-400 bg-white px-2.5 py-1.5 text-xs font-bold text-right text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-200" />
+                    class="${isCustomRoute ? '' : 'hidden '}w-24 rounded-lg border border-brand-400 bg-white px-2.5 py-1.5 text-xs font-bold text-right text-stone-800 focus:outline-none focus:ring-2 focus:ring-brand-200" />
                   <button type="button" onclick="removeParticipantChip(${idx})"
                     title="参加から外す（欠席）"
-                    class="hidden sm:inline-flex shrink-0 w-7 h-7 rounded-lg items-center justify-center bg-slate-100 text-slate-500 hover:bg-rose-100 hover:text-rose-600 font-bold text-xs transition">
-                    ✖
+                    class="hidden sm:inline-flex shrink-0 w-7 h-7 rounded-lg items-center justify-center bg-stone-100 text-stone-500 hover:bg-rose-100 hover:text-rose-600 transition">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" /></svg>
                   </button>
                 </div>
               </div>
@@ -20034,10 +20298,11 @@
         const currentOther = otherInput ? otherInput.value : '';
 
         return `
-          <div class="bg-amber-50/90 ring-1 ring-amber-300 rounded-xl p-3 space-y-2 shadow-2xs">
+          <div class="bg-amber-50/90 border border-amber-300 rounded-xl p-3 space-y-2 shadow-2xs">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 min-w-0">
-                <span class="text-xs font-extrabold text-amber-950 truncate">⚠️ ${escapeHtml(c.dataset.name)}（予定シフト欠席）</span>
+                <svg class="w-3.5 h-3.5 text-amber-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" /><line x1="12" y1="9" x2="12" y2="13" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>
+                <span class="text-xs font-extrabold text-amber-950 truncate">${escapeHtml(c.dataset.name)}（予定シフト欠席）</span>
               </div>
               <button type="button" onclick="restoreParticipantChip(${idx})"
                 class="shrink-0 px-2.5 py-1 rounded-lg bg-white ring-1 ring-amber-300 text-[11px] font-bold text-amber-900 hover:bg-amber-100 transition">
@@ -20439,7 +20704,8 @@
           </div>
           <button type="button" onclick="reopenRecentShiftLineModal(${idx})"
             class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#06C755] hover:bg-[#05b34c] text-white text-xs font-extrabold shadow-2xs transition">
-            <span>💬 LINE送信文面を再表示・コピー</span>
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" /></svg>
+            <span>LINE送信文面を再表示・コピー</span>
           </button>
         </div>
       `).join('');
@@ -20501,8 +20767,8 @@
       container.querySelectorAll('button[data-lb-grade]').forEach(btn => {
         const isActive = btn.getAttribute('data-lb-grade') === LEADERBOARD_GRADE_FILTER;
         btn.className = isActive
-          ? 'dwc-spring-press flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-brand-600 to-amber-500 text-white shadow-xs whitespace-nowrap'
-          : 'dwc-spring-press flex-1 sm:flex-none px-3 py-1.5 rounded-xl text-xs font-bold bg-white/80 hover:bg-white text-slate-700 whitespace-nowrap';
+          ? 'dwc-spring-press py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-extrabold bg-forest-600 text-white shadow-2xs whitespace-nowrap text-center'
+          : 'dwc-spring-press py-1.5 px-1 rounded-lg text-[11px] sm:text-xs font-bold text-stone-600 hover:text-stone-900 whitespace-nowrap text-center';
       });
     }
 
@@ -20609,41 +20875,41 @@
         gradeRankMap.set(g, assignCompetitionRanks(inGrade));
       });
 
-      // --- マイランクバー ---
+      // --- マイランクバー（絵文字なし・スリム1行ステータス） ---
       const myNorm = normalizeNameClient(APP_STATE.user ? APP_STATE.user.name : '');
       if (myRankBar) {
         const myOverall = myNorm ? overallRanked.find(r => normalizeNameClient(r.member.name) === myNorm) : null;
         if (!myOverall) {
           const isGrad = APP_STATE.user && isGraduateGrade(APP_STATE.user.grade);
           myRankBar.textContent = isGrad
-            ? '🎓 卒業生・OBOGの方はランキング集計の対象外です'
-            : '🌟 あなたの順位は、業務に参加するとここに表示されます';
+            ? '卒業生・OBOGはランキング集計の対象外です'
+            : '業務に参加すると、あなたの順位がここに表示されます';
         } else {
           const myGrade = String(myOverall.member.grade || '').trim();
           const gradeList = gradeRankMap.get(myGrade);
           const myInGrade = gradeList ? gradeList.find(r => normalizeNameClient(r.member.name) === myNorm) : null;
           const gradePart = myInGrade
-            ? ` ／ 【${escapeHtml(myGrade)}】の中で ${myInGrade.rank}位！`
+            ? ` / ${escapeHtml(myGrade)} ${myInGrade.rank}位`
             : '';
-          myRankBar.innerHTML = `🌟 あなたの現在の順位：総合 ${myOverall.rank}位${gradePart}（参加 ${Number(myOverall.member.reward_points || 0)}回）`;
+          myRankBar.innerHTML = `あなたの順位：総合 <span class="text-brand-700 font-extrabold">${myOverall.rank}位</span>${gradePart}（参加 ${Number(myOverall.member.reward_points || 0)}回）`;
         }
       }
 
-      // --- ヘッダー列 ---
+      // --- ヘッダー列（1行完結・折り返し防止） ---
       if (isAdminView) {
-        subtitleEl.textContent = '業務参加回数ランキングです（幹部表示: 次回優先カウントも表示中）。卒業生は集計対象外です。';
+        subtitleEl.textContent = '幹部表示（優先カウント表示中・卒業生は対象外）';
         theadRow.innerHTML = `
-          <th class="py-2.5 px-3">順位</th>
-          <th class="py-2.5 px-3">氏名 / 称号</th>
-          <th class="py-2.5 px-3 text-right">参加回数 (貢献度)</th>
-          <th class="py-2.5 px-3 text-right text-rose-600">次回優先カウント</th>
+          <th class="py-2.5 pl-3 pr-2 w-12 whitespace-nowrap">順位</th>
+          <th class="py-2.5 px-2 whitespace-nowrap">氏名</th>
+          <th class="py-2.5 px-2 text-right whitespace-nowrap">回数</th>
+          <th class="py-2.5 pl-2 pr-3 text-right text-rose-600 whitespace-nowrap">優先</th>
         `;
       } else {
-        subtitleEl.textContent = '業務への累計参加回数ランキングです（現役メンバーのみ）。たくさん参加してバッジや称号を獲得しましょう！';
+        subtitleEl.textContent = '現役メンバーの累計参加回数ランキング';
         theadRow.innerHTML = `
-          <th class="py-2.5 px-3">順位</th>
-          <th class="py-2.5 px-3">氏名 / 称号</th>
-          <th class="py-2.5 px-3 text-right">参加回数 (貢献度)</th>
+          <th class="py-2.5 pl-3 pr-2 w-12 whitespace-nowrap">順位</th>
+          <th class="py-2.5 px-2 whitespace-nowrap">氏名</th>
+          <th class="py-2.5 pl-2 pr-3 text-right whitespace-nowrap">回数</th>
         `;
       }
 
@@ -20653,43 +20919,41 @@
         : (gradeRankMap.get(LEADERBOARD_GRADE_FILTER) || []);
 
       if (displayRanked.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${isAdminView ? 4 : 3}" class="py-6 text-center text-xs text-slate-400">データがありません。</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${isAdminView ? 4 : 3}" class="py-6 text-center text-xs text-stone-400">データがありません。</td></tr>`;
         return;
       }
 
       tbody.innerHTML = '';
       displayRanked.forEach(({ member: m, rank }, i) => {
-        let rankBadge = `<span class="font-bold text-slate-500 pl-1">${rank}</span>`;
-        let rowFrameClass = 'hover:bg-slate-50/80 transition';
-        let pointsClass = 'text-brand-700';
+        let rankBadge = `<span class="inline-flex items-center justify-center w-6 h-6 text-xs font-bold text-stone-400">${rank}</span>`;
+        let rowFrameClass = 'hover:bg-stone-50/80 transition';
+        let pointsClass = 'text-stone-800';
 
         if (rank === 1) {
-          rankBadge = '<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-500 text-slate-950 font-black text-xs shadow-2xs ring-1 ring-amber-300">🥇 1位</span>';
-          rowFrameClass = 'bg-gradient-to-r from-amber-50/90 via-yellow-50/50 to-white border-l-4 border-l-amber-400 hover:from-amber-100/80 transition';
-          pointsClass = 'text-amber-700 text-base';
+          rankBadge = '<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-100 text-amber-800 ring-1 ring-amber-300/90 text-xs font-extrabold">1</span>';
+          rowFrameClass = 'bg-amber-50/35 hover:bg-amber-50/60 transition';
+          pointsClass = 'text-brand-700';
         } else if (rank === 2) {
-          rankBadge = '<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-gradient-to-r from-slate-200 to-slate-300 text-slate-800 font-extrabold text-xs shadow-2xs ring-1 ring-slate-300">🥈 2位</span>';
-          rowFrameClass = 'bg-gradient-to-r from-slate-100/90 via-slate-50/50 to-white border-l-4 border-l-slate-400 hover:from-slate-200/60 transition';
-          pointsClass = 'text-slate-800';
+          rankBadge = '<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-stone-200/90 text-stone-700 ring-1 ring-stone-300 text-xs font-extrabold">2</span>';
+          pointsClass = 'text-stone-800';
         } else if (rank === 3) {
-          rankBadge = '<span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-gradient-to-r from-orange-200 to-amber-200 text-orange-950 font-extrabold text-xs shadow-2xs ring-1 ring-orange-300">🥉 3位</span>';
-          rowFrameClass = 'bg-gradient-to-r from-orange-50/85 via-amber-50/40 to-white border-l-4 border-l-orange-400 hover:from-orange-100/60 transition';
-          pointsClass = 'text-orange-800';
+          rankBadge = '<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-orange-100 text-orange-800 ring-1 ring-orange-300/80 text-xs font-extrabold">3</span>';
+          pointsClass = 'text-brand-800';
         }
 
         const isMe = Boolean(myNorm) && normalizeNameClient(m.name) === myNorm;
         if (isMe) {
-          rowFrameClass += ' ring-2 ring-inset ring-brand-400/80';
+          rowFrameClass = 'bg-forest-50/60 border-l-4 border-l-forest-600 hover:bg-forest-50 transition';
         }
 
         const gradeChip = m.grade
-          ? `<span class="ml-1.5 text-xs text-slate-400 font-normal">(${escapeHtml(m.grade)})</span>`
-          : '';
-        const titleChip = m.selected_title
-          ? `<span class="ml-1.5 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 ring-1 ring-amber-200">🎖️ ${escapeHtml(m.selected_title)}</span>`
+          ? `<span class="text-[11px] text-stone-400 font-normal whitespace-nowrap">(${escapeHtml(m.grade)})</span>`
           : '';
         const meChip = isMe
-          ? '<span class="ml-1.5 inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-brand-600 text-white">あなた</span>'
+          ? '<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-forest-600 text-white text-[10px] font-bold leading-none whitespace-nowrap">自分</span>'
+          : '';
+        const titleRow = m.selected_title
+          ? `<div class="mt-1"><span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50/90 text-amber-900 ring-1 ring-amber-200/80 leading-tight whitespace-nowrap">${escapeHtml(m.selected_title)}</span></div>`
           : '';
 
         const tr = document.createElement('tr');
@@ -20698,15 +20962,21 @@
 
         // 一般メンバー時は次回優先カウント列の <td> も一切DOMに出力しない
         let rowHtml = `
-          <td class="py-3 px-3 whitespace-nowrap">${rankBadge}</td>
-          <td class="py-3 px-3 font-semibold text-slate-800">${escapeHtml(m.name)}${gradeChip}${titleChip}${meChip}</td>
-          <td class="py-3 px-3 text-right font-extrabold ${pointsClass}">${Number(m.reward_points || 0)} 回</td>
+          <td class="py-2.5 pl-3 pr-2 whitespace-nowrap align-middle">${rankBadge}</td>
+          <td class="py-2.5 px-2 align-middle">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-bold text-stone-900 text-xs sm:text-sm whitespace-nowrap">${escapeHtml(m.name)}</span>
+              ${gradeChip}${meChip}
+            </div>
+            ${titleRow}
+          </td>
+          <td class="py-2.5 ${isAdminView ? 'px-2' : 'pl-2 pr-3'} text-right font-extrabold text-xs sm:text-sm whitespace-nowrap align-middle ${pointsClass}">${Number(m.reward_points || 0)}回</td>
         `;
 
         if (isAdminView) {
           const pCount = Number(m.penalty_points || 0);
-          const pStyle = pCount > 0 ? 'text-rose-600 font-extrabold' : 'text-slate-400 font-medium';
-          rowHtml += `<td class="py-3 px-3 text-right ${pStyle}">${pCount} 回</td>`;
+          const pStyle = pCount > 0 ? 'text-rose-600 font-extrabold' : 'text-stone-400 font-medium';
+          rowHtml += `<td class="py-2.5 pl-2 pr-3 text-right text-xs sm:text-sm whitespace-nowrap align-middle ${pStyle}">${pCount}</td>`;
         }
 
         tr.innerHTML = rowHtml;
@@ -24387,14 +24657,14 @@
       const body = String(ann.body || '').trim();
       const imgSrc = String(ann.image_data_url || ann.image_url || '').trim();
       const linkUrl = String(ann.link_url || '').trim();
-      const linkLabel = String(ann.link_label || '📄 資料・リンクを開く').trim();
+      const linkLabel = String(ann.link_label || '資料・リンクを開く').trim();
       const hasContent = Boolean(title || body || imgSrc || linkUrl);
 
-      // ② ホーム会員証パス直下の常設お知らせカード (#home-announcement-card) ＋ 直上の1行ミニ通知ピル
+      // ② ホーム会員証パス直下の常設お知らせカード (#home-announcement-card)
       const cardEl = document.getElementById('home-announcement-card');
       const miniPillEl = document.getElementById('home-announcement-mini-pill');
       if (miniPillEl) {
-        miniPillEl.classList.toggle('hidden', !(isCardEnabled && hasContent));
+        miniPillEl.classList.add('hidden');
       }
       if (cardEl) {
         if (isCardEnabled && hasContent) {
@@ -24428,7 +24698,7 @@
           if (linkWrapEl && linkEl) {
             if (linkUrl && /^https?:\/\//i.test(linkUrl)) {
               linkEl.href = linkUrl;
-              if (linkLabelEl) linkLabelEl.textContent = `${linkLabel} ↗`;
+              if (linkLabelEl) linkLabelEl.textContent = linkLabel;
               linkWrapEl.classList.remove('hidden');
             } else {
               linkEl.href = '#';
