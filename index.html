@@ -171,7 +171,7 @@
     @keyframes dwcTabEnterFromRight {
       0% {
         opacity: 0;
-        transform: translate3d(18px, 0, 0);
+        transform: translate3d(36px, 0, 0);
       }
       100% {
         opacity: 1;
@@ -181,7 +181,7 @@
     @keyframes dwcTabEnterFromLeft {
       0% {
         opacity: 0;
-        transform: translate3d(-18px, 0, 0);
+        transform: translate3d(-36px, 0, 0);
       }
       100% {
         opacity: 1;
@@ -196,19 +196,34 @@
         opacity: 1;
       }
     }
+    @keyframes dwcNavIconPop {
+      0% {
+        transform: scale(0.86);
+      }
+      55% {
+        transform: scale(1.14);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
     .dwc-tab-enter-from-right {
-      animation: dwcTabEnterFromRight 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: dwcTabEnterFromRight 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .dwc-tab-enter-from-left {
-      animation: dwcTabEnterFromLeft 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: dwcTabEnterFromLeft 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     .dwc-tab-enter-fade {
-      animation: dwcTabEnterFade 160ms ease-out both;
+      animation: dwcTabEnterFade 220ms ease-out both;
+    }
+    .dwc-nav-icon-pop {
+      animation: dwcNavIconPop 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     @media (prefers-reduced-motion: reduce) {
       .dwc-tab-enter-from-right,
       .dwc-tab-enter-from-left,
-      .dwc-tab-enter-fade {
+      .dwc-tab-enter-fade,
+      .dwc-nav-icon-pop {
         animation: none !important;
       }
     }
@@ -4337,8 +4352,8 @@
               </div>
             </div>
             <div class="pt-1.5 text-center border-t border-white/10">
-              <button id="wc-btn-reset-career" type="button" class="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/80 border border-rose-500/40 text-[10px] sm:text-[11px] text-rose-200/90 hover:text-white transition active:scale-95">
-                🔄 端末内の自己ベスト・キャリア記録をリセット
+              <button id="wc-btn-reset-career" type="button" class="inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-xl bg-rose-950/60 hover:bg-rose-900/80 border border-rose-500/40 text-[10px] sm:text-[11px] text-rose-200/90 hover:text-white transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
+                🔄 今期番付・プレイ記録をリセット
               </button>
             </div>
           </div>
@@ -13262,21 +13277,69 @@
         }
       }
 
-      resetLocalCareerAndBest() {
+      async resetLocalCareerAndBest() {
+        if (this._isResettingCareer) return;
         this.playSound("tap");
-        const ok = window.confirm("端末内に保存されている自己ベスト・キャリア記録をリセットしますか？\n（※サーバーの番付がリセットされた際や、旧バージョンの記録を消去したい場合に使用します）");
-        if (!ok) return;
+
+        const ok1 = window.confirm(
+          "今期の花背ファイヤー番付（最高火力・累積火力）と、この端末内のプレイ記録（自己ベスト・プレイ回数・累計薪）をリセットします。\n※過去のシーズンアーカイブおよび獲得済みの称号は維持されます。\n本当にリセットしますか？"
+        );
+        if (!ok1) return;
+
+        const ok2 = window.confirm(
+          "【最終確認】今期番付から自分の記録を削除し、この端末内のプレイ記録を0に戻します。よろしいですか？"
+        );
+        if (!ok2) return;
+
+        this._isResettingCareer = true;
+        if (this.els.btnResetCareer) this.els.btnResetCareer.disabled = true;
+
+        const isLoggedIn = Boolean(
+          typeof window.callGasRpc === "function" &&
+          window.APP_STATE &&
+          window.APP_STATE.user &&
+          window.APP_STATE.user.authenticated
+        );
+
         try {
-          localStorage.removeItem(this.CAREER_STATS_KEY);
-          localStorage.removeItem(this.STORAGE_KEY);
-        } catch (_) {}
-        if (window.APP_STATE && window.APP_STATE.user) {
-          window.APP_STATE.user.high_score = 0;
-        }
-        this.renderCareerStats();
-        this.refreshRanking();
-        if (typeof showToast === "function") {
-          showToast("端末内の自己ベスト・キャリア記録をリセットしました。", "success");
+          if (isLoggedIn) {
+            if (typeof showLoader === "function") {
+              showLoader("今期番付とプレイ記録をリセットしています...");
+            }
+            try {
+              await window.callGasRpc("resetMyCampfireScore", {});
+            } catch (err) {
+              if (typeof showToast === "function") {
+                showToast(err && err.message ? err.message : "サーバーの番付リセットに失敗しました。", "error");
+              }
+              return;
+            }
+          }
+
+          // サーバー削除成功後（または未ログイン・ゲスト時）に端末内記録を消去
+          // ※window.APP_STATE.user.high_score は称号維持のため 0 へ上書きしない
+          try {
+            localStorage.removeItem(this.CAREER_STATS_KEY);
+            localStorage.removeItem(this.STORAGE_KEY);
+          } catch (_) {}
+
+          this.state.selectedRankSeason = "current";
+          if (this.els.rankSeasonSelect) {
+            this.els.rankSeasonSelect.value = "current";
+          }
+          this.renderCareerStats();
+
+          await this.refreshRanking({ forceNetwork: true });
+
+          if (typeof showToast === "function") {
+            showToast("今期番付と端末内のプレイ記録をリセットしました。", "success");
+          }
+        } finally {
+          if (typeof hideLoader === "function") {
+            hideLoader();
+          }
+          if (this.els.btnResetCareer) this.els.btnResetCareer.disabled = false;
+          this._isResettingCareer = false;
         }
       }
 
@@ -19926,7 +19989,39 @@
         clearTimeout(panel.__dwcTabAnimTimer);
         panel.__dwcTabAnimTimer = null;
       }
+      if (panel.__dwcTabAnimHandler) {
+        panel.removeEventListener('animationend', panel.__dwcTabAnimHandler);
+        panel.__dwcTabAnimHandler = null;
+      }
       panel.classList.remove('animate-fade-in', ...DWC_TAB_TRANSITION_CLASSES);
+    }
+
+    function clearNavIconPop(svg) {
+      if (!svg) return;
+      if (svg.__dwcNavPopTimer) {
+        clearTimeout(svg.__dwcNavPopTimer);
+        svg.__dwcNavPopTimer = null;
+      }
+      if (svg.__dwcNavPopHandler) {
+        svg.removeEventListener('animationend', svg.__dwcNavPopHandler);
+        svg.__dwcNavPopHandler = null;
+      }
+      svg.classList.remove('dwc-nav-icon-pop');
+    }
+
+    function triggerNavIconPop(btnEl) {
+      const svg = btnEl ? btnEl.querySelector('svg') : null;
+      if (!svg) return;
+      clearNavIconPop(svg);
+      void svg.offsetWidth;
+      svg.classList.add('dwc-nav-icon-pop');
+      const onPopEnd = (e) => {
+        if (e && e.target !== svg) return;
+        clearNavIconPop(svg);
+      };
+      svg.__dwcNavPopHandler = onPopEnd;
+      svg.addEventListener('animationend', onPopEnd);
+      svg.__dwcNavPopTimer = setTimeout(() => clearNavIconPop(svg), 300);
     }
 
     /**
@@ -20015,6 +20110,11 @@
         }
       }
 
+      // スクロール位置リセットはパネル表示＆アニメクラス付与の前に実施（フレーム落ち・スクロール割り込み軽減）
+      if (tabName !== 'game') {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+
       // パネルの表示切り替え（iOS PWA の position:fixed 崩れ防止のため、完了後に transform を伴うアニメクラスを必ず除去）
       Object.keys(TAB_PANEL_IDS).forEach(key => {
         const panel = document.getElementById(TAB_PANEL_IDS[key]);
@@ -20024,9 +20124,13 @@
         if (key === tabName && enterAnimClass) {
           void panel.offsetWidth;
           panel.classList.add(enterAnimClass);
-          const cleanup = () => clearPanelTransitionClasses(panel);
-          panel.addEventListener('animationend', cleanup, { once: true });
-          panel.__dwcTabAnimTimer = setTimeout(cleanup, 260);
+          const onAnimEnd = (e) => {
+            if (e && e.target !== panel) return;
+            clearPanelTransitionClasses(panel);
+          };
+          panel.__dwcTabAnimHandler = onAnimEnd;
+          panel.addEventListener('animationend', onAnimEnd);
+          panel.__dwcTabAnimTimer = setTimeout(() => clearPanelTransitionClasses(panel), 340);
         }
       });
 
@@ -20044,6 +20148,13 @@
         adminMenuBtn.className = (isAdminTab ? NAV_BTN_ACTIVE : NAV_BTN_IDLE) + (wasHidden ? ' hidden' : '');
       }
 
+      // ボトムナビアイコンのポップ演出（同一ボトムナビ項目内の管理サブタブ切替時は発火しない）
+      const prevIsAdminTab = Boolean(prevTab && ADMIN_TAB_KEYS.includes(prevTab));
+      if (!isInitialAuto && prevTab && prevTab !== tabName && !(prevIsAdminTab && isAdminTab)) {
+        const activeNavBtn = isAdminTab ? adminMenuBtn : document.getElementById(`tab-btn-${tabName}`);
+        triggerNavIconPop(activeNavBtn);
+      }
+
       // 管理サブナビ（幹部以上かつ管理タブ表示中のみ）
       const subnav = document.getElementById('admin-subnav');
       if (subnav) {
@@ -20055,10 +20166,6 @@
         const wasHidden = btn.classList.contains('hidden');
         btn.className = (key === tabName ? SUBNAV_ACTIVE : SUBNAV_IDLE) + (wasHidden ? ' hidden' : '');
       });
-
-      if (tabName !== 'game') {
-        window.scrollTo({ top: 0, behavior: 'auto' });
-      }
 
       // タブ別データ読み込み
       if (tabName === 'home') {
