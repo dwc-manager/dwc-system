@@ -775,7 +775,7 @@
         <div class="bg-white ring-1 ring-slate-200/80 rounded-2xl p-5 shadow-xs space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h3 class="text-sm font-bold text-slate-900">📅 あなたの次回のシフト予定</h3>
-            <button type="button" onclick="loadHome()" class="text-[11px] font-semibold text-brand-600 hover:underline">↻ 更新</button>
+            <button id="btn-home-refresh" type="button" onclick="loadHome()" class="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-600 hover:underline whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed transition"><span data-refresh-icon class="inline-block">↻</span><span data-refresh-label>更新</span></button>
           </div>
           <div id="home-next-shifts" class="space-y-2">
             <div class="text-xs text-slate-400">現在予定されているシフトはありません</div>
@@ -810,7 +810,7 @@
               <h2 class="text-base sm:text-lg font-bold text-slate-900">📅 シフト表</h2>
               <p id="calendar-meta" class="text-[11px] text-slate-400 mt-0.5"></p>
             </div>
-            <button type="button" onclick="loadShiftCalendarView()" class="shrink-0 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50">↻ 更新</button>
+            <button id="btn-calendar-refresh" type="button" onclick="loadShiftCalendarView()" class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50 whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed transition"><span data-refresh-icon class="inline-block">↻</span><span data-refresh-label>更新</span></button>
           </div>
 
           <!-- フィルター＆検索バー（自分のシフトのみ表示トグル ＋ 日程・メンバー名検索） -->
@@ -827,9 +827,12 @@
             </div>
           </div>
 
+          <!-- 2回目以降の裏更新ステータス表示スロット -->
+          <div id="calendar-refresh-status" class="hidden"></div>
+
           <!-- カード型シフト一覧コンテナ -->
           <div id="calendar-table-container" class="space-y-3">
-            <div class="p-4 space-y-2.5 animate-pulse"><div class="h-16 bg-slate-200 rounded-xl"></div><div class="h-16 bg-slate-100 rounded-xl"></div><div class="h-16 bg-slate-200 rounded-xl"></div></div>
+            <div class="flex items-center justify-center gap-2.5 py-8 px-4"><span class="w-5 h-5 border-2 border-brand-600 border-t-transparent rounded-full animate-spin shrink-0" aria-hidden="true"></span><span class="text-xs sm:text-sm font-medium text-slate-500 whitespace-nowrap">データを取得中...</span></div>
           </div>
         </div>
       </section>
@@ -1023,9 +1026,7 @@
                 業務への累計参加回数ランキング
               </p>
             </div>
-            <button type="button" onclick="loadLeaderboard()" class="dwc-spring-press shrink-0 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50">
-              ↻ 更新
-            </button>
+            <button id="btn-leaderboard-refresh" type="button" onclick="loadLeaderboard()" class="dwc-spring-press shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50 whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed transition"><span data-refresh-icon class="inline-block">↻</span><span data-refresh-label>更新</span></button>
           </div>
 
           <!-- 改修2: 2026年9月以前の活動実績・集計ルールについての説明アコーディオン -->
@@ -1076,8 +1077,11 @@
 
           <!-- 改修10: 自分の現在の順位（総合 ＆ 学年内）常設ハイライトバー -->
           <div id="leaderboard-my-rank-bar" class="bg-gradient-to-r from-brand-50 via-amber-50/80 to-sky-50/70 ring-1 ring-brand-200/90 rounded-2xl px-4 py-3 text-xs sm:text-sm font-extrabold text-slate-900 shadow-2xs">
-            🌟 あなたの現在の順位を集計中...
+            順位を集計中...
           </div>
+
+          <!-- 2回目以降の裏更新ステータス表示スロット -->
+          <div id="leaderboard-refresh-status" class="hidden"></div>
 
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -16066,7 +16070,7 @@
       }
 
       async refreshRanking() {
-        const loadingHtml = `<div class="text-center text-[11px] text-amber-200/70 py-3">読み込み中...</div>`;
+        const loadingHtml = `<div class="flex items-center justify-center gap-2 py-4"><span class="w-4 h-4 border-2 border-amber-400 border-t-transparent rounded-full animate-spin shrink-0" aria-hidden="true"></span><span class="text-[11px] font-medium text-amber-200/80 whitespace-nowrap">データを取得中...</span></div>`;
 
         // 1. 業務会計アプリ統合時（GitHub Pages + callGasRpc）
         if (typeof window.callGasRpc === "function") {
@@ -17269,6 +17273,41 @@
         html += '<div class="rounded-xl bg-slate-100 p-4 space-y-2"><div class="h-4 w-1/3 rounded bg-slate-200"></div><div class="h-3 w-2/3 rounded bg-slate-200"></div><div class="h-3 w-1/2 rounded bg-slate-200"></div></div>';
       }
       return html + '</div>';
+    }
+
+    /** シンプル・インライン型ローディング表示（初回取得・空コンテナ用・絵文字なし・1行表示） */
+    function renderInlineLoader(message = 'データを取得中...') {
+      return `
+        <div class="flex items-center justify-center gap-2.5 py-8 px-4">
+          <span class="w-5 h-5 border-2 border-brand-600 border-t-transparent rounded-full animate-spin shrink-0" aria-hidden="true"></span>
+          <span class="text-xs sm:text-sm font-medium text-slate-500 whitespace-nowrap">${escapeHtml(message)}</span>
+        </div>
+      `;
+    }
+
+    /** 既存データ表示中の控えめな裏更新ステータスバッジ（2回目以降・手動更新用・絵文字なし・1行表示） */
+    function renderInlineRefreshBadge(message = '最新データを取得中...') {
+      return `
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100/90 ring-1 ring-slate-200/80">
+          <span class="w-3.5 h-3.5 border-2 border-brand-600 border-t-transparent rounded-full animate-spin shrink-0" aria-hidden="true"></span>
+          <span class="text-[11px] font-medium text-slate-600 whitespace-nowrap">${escapeHtml(message)}</span>
+        </div>
+      `;
+    }
+
+    /** 更新ボタン（↻ 更新）の通信中状態（disabled + アイコン回転 + 任意ラベル切替）を制御する共通ヘルパー */
+    function setRefreshButtonState(btnId, isLoading, loadingLabel = '更新中...', idleLabel = '更新') {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.disabled = Boolean(isLoading);
+      const iconEl = btn.querySelector('[data-refresh-icon]');
+      const labelEl = btn.querySelector('[data-refresh-label]');
+      if (iconEl) {
+        iconEl.classList.toggle('animate-spin', Boolean(isLoading));
+      }
+      if (labelEl) {
+        labelEl.textContent = isLoading ? loadingLabel : idleLabel;
+      }
     }
 
     // =========================================================================
@@ -18621,6 +18660,10 @@
      * ホームタブ表示時に getAuthContext を再取得して最新の参加回数・次回優先カウント・次回シフトを反映する
      */
     async function loadHome() {
+      const reqId = (loadHome.__reqId || 0) + 1;
+      loadHome.__reqId = reqId;
+      setRefreshButtonState('btn-home-refresh', true, '更新中...', '更新');
+
       try {
         const ctx = await callGasRpc('getAuthContext', {});
         if (ctx && ctx.tokenValid && ctx.authenticated) {
@@ -18645,6 +18688,10 @@
         }
       } catch (err) {
         showToast(err.message || 'マイページの更新に失敗しました。', 'error');
+      } finally {
+        if (loadHome.__reqId === reqId) {
+          setRefreshButtonState('btn-home-refresh', false, '更新中...', '更新');
+        }
       }
     }
 
@@ -18666,18 +18713,46 @@
     async function loadShiftCalendarView() {
       const container = document.getElementById('calendar-table-container');
       const meta = document.getElementById('calendar-meta');
+      const statusEl = document.getElementById('calendar-refresh-status');
       if (!container) return;
-      if (!APP_STATE.calendarData) {
-        container.innerHTML = renderSkeletonCards(3);
+
+      const reqId = (loadShiftCalendarView.__reqId || 0) + 1;
+      loadShiftCalendarView.__reqId = reqId;
+      const hasExistingData = Boolean(APP_STATE.calendarData);
+
+      if (!hasExistingData) {
+        container.innerHTML = renderInlineLoader('データを取得中...');
+        if (statusEl) {
+          statusEl.classList.add('hidden');
+          statusEl.innerHTML = '';
+        }
+      } else if (statusEl) {
+        statusEl.innerHTML = renderInlineRefreshBadge('最新データを取得中...');
+        statusEl.classList.remove('hidden');
       }
+      setRefreshButtonState('btn-calendar-refresh', true, '更新中...', '更新');
 
       try {
         const data = await callGasRpc('getShiftCalendar', {});
+        if (loadShiftCalendarView.__reqId !== reqId) return;
         APP_STATE.calendarData = data;
         renderShiftCalendarCards();
       } catch (err) {
-        container.innerHTML = `<div class="p-6 text-center text-xs text-rose-500">シフト表の取得に失敗しました: ${escapeHtml(err.message)}</div>`;
-        if (meta) meta.textContent = '';
+        if (loadShiftCalendarView.__reqId !== reqId) return;
+        if (!APP_STATE.calendarData) {
+          container.innerHTML = `<div class="p-6 text-center text-xs text-rose-500">シフト表の取得に失敗しました: ${escapeHtml(err.message)}</div>`;
+          if (meta) meta.textContent = '';
+        } else {
+          showToast('シフト表の更新に失敗しました: ' + (err.message || ''), 'error');
+        }
+      } finally {
+        if (loadShiftCalendarView.__reqId === reqId) {
+          if (statusEl) {
+            statusEl.classList.add('hidden');
+            statusEl.innerHTML = '';
+          }
+          setRefreshButtonState('btn-calendar-refresh', false, '更新中...', '更新');
+        }
       }
     }
 
@@ -19462,13 +19537,31 @@
         return;
       }
 
+      const reqId = (handleShiftDateChange.__reqId || 0) + 1;
+      handleShiftDateChange.__reqId = reqId;
+      const accordionContainer = document.getElementById('participants-accordion-container');
+      const banner = document.getElementById('planned-shifts-banner');
+      if (accordionContainer) {
+        accordionContainer.innerHTML = renderInlineLoader('参加予定を取得中...');
+      }
+      if (banner) {
+        banner.className = 'bg-slate-50 rounded-xl px-3.5 py-2.5 text-xs text-slate-500 whitespace-nowrap';
+        banner.textContent = '参加予定を取得中...';
+      }
+
       try {
         const planned = await callGasRpc('getPlannedShifts', { shiftDate: shiftDate });
+        if (handleShiftDateChange.__reqId !== reqId) return;
         APP_STATE.plannedMembersForDate = Array.isArray(planned) ? planned : [];
-        renderGradeAccordionParticipants();
-        updatePlannedShiftBanner();
       } catch (err) {
+        if (handleShiftDateChange.__reqId !== reqId) return;
+        APP_STATE.plannedMembersForDate = [];
         showToast('予定シフトの取得に失敗しました: ' + err.message, 'error');
+      } finally {
+        if (handleShiftDateChange.__reqId === reqId) {
+          renderGradeAccordionParticipants();
+          updatePlannedShiftBanner();
+        }
       }
     }
 
@@ -20441,18 +20534,52 @@
 
     async function loadLeaderboard() {
       const tbody = document.getElementById('leaderboard-tbody');
-      tbody.innerHTML = renderSkeletonTableRows(6, 3);
+      const myRankBar = document.getElementById('leaderboard-my-rank-bar');
+      const statusEl = document.getElementById('leaderboard-refresh-status');
+      if (!tbody) return;
+
+      const reqId = (loadLeaderboard.__reqId || 0) + 1;
+      loadLeaderboard.__reqId = reqId;
+      const hasExistingData = Boolean(LEADERBOARD_CACHE);
+
       syncLeaderboardGradeTabs();
+      if (!hasExistingData) {
+        tbody.innerHTML = `<tr><td colspan="3">${renderInlineLoader('データを取得中...')}</td></tr>`;
+        if (myRankBar) myRankBar.textContent = '順位を集計中...';
+        if (statusEl) {
+          statusEl.classList.add('hidden');
+          statusEl.innerHTML = '';
+        }
+      } else if (statusEl) {
+        statusEl.innerHTML = renderInlineRefreshBadge('最新データを取得中...');
+        statusEl.classList.remove('hidden');
+      }
+      setRefreshButtonState('btn-leaderboard-refresh', true, '更新中...', '更新');
 
       try {
         const data = await callGasRpc('getLeaderboard');
+        if (loadLeaderboard.__reqId !== reqId) return;
         LEADERBOARD_CACHE = {
           isAdminView: Boolean(data && data.is_admin_view && currentUserIsManagerOrAbove()),
           members: (data && Array.isArray(data.members)) ? data.members : []
         };
         renderLeaderboardView();
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-xs text-rose-500">ランキングの取得に失敗しました: ${escapeHtml(err.message)}</td></tr>`;
+        if (loadLeaderboard.__reqId !== reqId) return;
+        if (!LEADERBOARD_CACHE) {
+          tbody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-xs text-rose-500">ランキングの取得に失敗しました: ${escapeHtml(err.message)}</td></tr>`;
+          if (myRankBar) myRankBar.textContent = '順位の取得に失敗しました。';
+        } else {
+          showToast('ランキングの更新に失敗しました: ' + (err.message || ''), 'error');
+        }
+      } finally {
+        if (loadLeaderboard.__reqId === reqId) {
+          if (statusEl) {
+            statusEl.classList.add('hidden');
+            statusEl.innerHTML = '';
+          }
+          setRefreshButtonState('btn-leaderboard-refresh', false, '更新中...', '更新');
+        }
       }
     }
 
