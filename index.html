@@ -7,6 +7,7 @@
   <!-- PWA / スマホホーム画面追加対応アイコン・メタタグ (V5追加) -->
   <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="apple-touch-icon" href="./icon.png" />
+  <link rel="manifest" href="./manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -3000,6 +3001,17 @@
           transform-origin: 70px 46px;
           animation: dwcLoungeFlameFlicker 1.35s ease-in-out infinite;
         }
+        #dwc-game-lounge .dwc-lounge-scroll-area {
+          overflow-y: auto;
+          -webkit-overflow-scrolling: touch;
+          touch-action: pan-y;
+          scrollbar-width: none;
+          -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 14px, #000 calc(100% - 22px), transparent 100%);
+          mask-image: linear-gradient(to bottom, transparent 0%, #000 14px, #000 calc(100% - 22px), transparent 100%);
+        }
+        #dwc-game-lounge .dwc-lounge-scroll-area::-webkit-scrollbar {
+          display: none;
+        }
       </style>
       <!-- 背景レイヤー：bg_game_lounge.webp ➔ bg_game_lounge.png ➔ bg_night_mansion.webp ➔ ./asset/... フォールバック -->
       <img
@@ -3031,15 +3043,15 @@
           </button>
         </div>
 
-        <!-- メイン領域：上下2枚の大型ビジュアルカード（ともにラウンジ背景 bg_game_lounge.webp が透ける半透明ダークグラス） -->
-        <div class="flex-1 flex flex-col justify-center gap-3.5 my-2 min-h-0">
+        <!-- メイン領域：背景固定＋カード枠のみ縦スクロール（3タイトル以上拡張対応・上下フェード） -->
+        <div class="dwc-lounge-scroll-area flex-1 flex flex-col justify-start gap-3.5 my-1 pt-2 pb-6 min-h-0">
           <!-- 【上段カード：🐺 花背の洋館 ― 人狼審判 ―】 -->
           <div
             role="button"
             tabindex="0"
             onclick="if(typeof window.launchDwcGame==='function') window.launchDwcGame('werewolf')"
             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();if(typeof window.launchDwcGame==='function') window.launchDwcGame('werewolf');}"
-            class="group relative flex-1 min-h-0 max-h-[250px] w-full text-left overflow-hidden bg-slate-950/25 backdrop-blur-[2px] border border-amber-500/60 rounded-2xl p-4 shadow-2xl flex items-center justify-between gap-3 active:scale-[0.98] transition cursor-pointer"
+            class="group relative shrink-0 min-h-[212px] sm:min-h-[224px] w-full text-left overflow-hidden bg-slate-950/25 backdrop-blur-[2px] border border-amber-500/60 rounded-2xl p-4 shadow-2xl flex items-center justify-between gap-3 active:scale-[0.98] transition cursor-pointer"
           >
             <!-- 左側：音声バッジ＆明朝体タイトル＆副題＆タグバッジ -->
             <div class="relative z-10 flex-1 min-w-0">
@@ -3110,13 +3122,13 @@
             </div>
           </div>
 
-          <!-- 【下段カード：🔥 宇宙まで燃えろ！花背ファイヤー】 -->
+          <!-- 【中段カード：🔥 宇宙まで燃えろ！花背ファイヤー】 -->
           <div
             role="button"
             tabindex="0"
             onclick="if(typeof window.launchDwcGame==='function') window.launchDwcGame('campfire')"
             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();if(typeof window.launchDwcGame==='function') window.launchDwcGame('campfire');}"
-            class="group relative flex-1 min-h-0 max-h-[250px] w-full text-left overflow-hidden bg-stone-950/25 backdrop-blur-[2px] border border-orange-500/60 rounded-2xl p-4 shadow-2xl flex items-center justify-between gap-2.5 active:scale-[0.98] transition cursor-pointer"
+            class="group relative shrink-0 min-h-[212px] sm:min-h-[224px] w-full text-left overflow-hidden bg-stone-950/25 backdrop-blur-[2px] border border-orange-500/60 rounded-2xl p-4 shadow-2xl flex items-center justify-between gap-2.5 active:scale-[0.98] transition cursor-pointer"
           >
             <!-- 左側：音声バッジ＆Mochiy Pop One タイトル＆バッジ＆自己ベスト＆番付直行ボタン -->
             <div class="relative z-10 flex-1 min-w-0">
@@ -3210,6 +3222,77 @@
                   </g>
                 </svg>
               </div>
+            </div>
+          </div>
+
+          <!-- 【3枚目カード：⚔️ ZERO-SUM SMASH（横画面2〜4人リアルタイム対戦アクション）】 -->
+          <div
+            role="button"
+            tabindex="0"
+            onclick="if(typeof window.launchDwcGame==='function') window.launchDwcGame('smash')"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();if(typeof window.launchDwcGame==='function') window.launchDwcGame('smash');}"
+            class="group relative shrink-0 min-h-[205px] sm:min-h-[218px] w-full text-left overflow-hidden bg-slate-950/75 backdrop-blur-[3px] border border-cyan-400/60 rounded-2xl p-4 shadow-[0_14px_36px_rgba(2,6,23,0.85),0_0_22px_rgba(34,211,238,0.16)] flex items-center justify-between gap-2.5 active:scale-[0.98] transition cursor-pointer"
+          >
+            <!-- サイバーシアン×クリムゾン淡い発光オーラ -->
+            <div class="pointer-events-none absolute inset-0 bg-gradient-to-br from-cyan-500/12 via-transparent to-rose-600/18"></div>
+            <div class="pointer-events-none absolute -right-6 -bottom-6 w-36 h-36 rounded-full bg-cyan-400/10 blur-2xl"></div>
+
+            <!-- 左側：バッジ＆タイトル＆サブ説明＆スペックピル2段 -->
+            <div class="relative z-10 flex-1 min-w-0">
+              <div class="mb-1">
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-cyan-950/90 border border-cyan-400/70 text-[10px] font-bold text-cyan-200 shadow-xs">
+                  🔊 効果音・BGM・オンライン対戦
+                </span>
+              </div>
+              <div class="text-xl sm:text-2xl font-black text-cyan-100 tracking-wider leading-tight drop-shadow-[0_2px_10px_rgba(0,0,0,0.95)]" style="font-family: 'Cinzel', 'Shippori Mincho', Georgia, serif;">
+                ZERO-SUM SMASH
+              </div>
+              <div class="text-[11px] sm:text-xs font-bold text-rose-400 tracking-[0.06em] mt-0.5 mb-2">
+                — 2〜4人リアルタイム対戦アクション —
+              </div>
+              <div class="flex flex-col items-start gap-1">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-black/75 border border-cyan-500/50 text-[11px] text-cyan-100 font-semibold tracking-tight">
+                  🌐 2〜4人オンライン / CPU対戦
+                </span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-black/75 border border-rose-500/50 text-[11px] text-amber-200/95 font-semibold tracking-tight">
+                  ⚔️ 6ファイター・6ステージ / 横画面
+                </span>
+              </div>
+            </div>
+
+            <!-- 右側：シャープなスマッシュ紋章エンブレム（完全インラインSVG） -->
+            <div class="relative z-10 shrink-0 mr-1 flex items-center justify-center w-24 sm:w-28 h-24 sm:h-28 pointer-events-none">
+              <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_4px_14px_rgba(34,211,238,0.45)]" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <linearGradient id="dwcSmashRing" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#22d3ee" />
+                    <stop offset="52%" stop-color="#facc15" />
+                    <stop offset="100%" stop-color="#f43f5e" />
+                  </linearGradient>
+                  <linearGradient id="dwcSmashBlade1" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#0891b2" />
+                    <stop offset="65%" stop-color="#67e8f9" />
+                    <stop offset="100%" stop-color="#ffffff" />
+                  </linearGradient>
+                  <linearGradient id="dwcSmashBlade2" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#9f1239" />
+                    <stop offset="65%" stop-color="#fb7185" />
+                    <stop offset="100%" stop-color="#fde047" />
+                  </linearGradient>
+                </defs>
+                <!-- 外周ヘキサゴン＆ターゲットリング -->
+                <polygon points="60,8 104,34 104,86 60,112 16,86 16,34" fill="rgba(2,6,23,0.78)" stroke="url(#dwcSmashRing)" stroke-width="2.4" />
+                <circle cx="60" cy="60" r="36" fill="none" stroke="rgba(34,211,238,0.35)" stroke-width="1.4" stroke-dasharray="6 4" />
+                <circle cx="60" cy="60" r="24" fill="none" stroke="rgba(244,63,94,0.4)" stroke-width="1.2" />
+                <!-- 交差スマッシュ斬撃 -->
+                <path d="M24,90 L52,54 L98,22 L68,64 Z" fill="url(#dwcSmashBlade1)" opacity="0.95" />
+                <path d="M22,26 L66,54 L96,94 L54,66 Z" fill="url(#dwcSmashBlade2)" opacity="0.95" />
+                <!-- 中央衝撃スパーク -->
+                <polygon points="60,38 66,54 82,60 66,66 60,82 54,66 38,60 54,54" fill="#fef08a" stroke="#0f172a" stroke-width="1.6" />
+                <circle cx="60" cy="60" r="5" fill="#ffffff" />
+                <!-- 衝撃の四隅アクセント -->
+                <path d="M60,16 L60,24 M60,96 L60,104 M16,60 L24,60 M96,60 L104,60" stroke="#fde047" stroke-width="2" stroke-linecap="round" opacity="0.85" />
+              </svg>
             </div>
           </div>
         </div>
@@ -17001,10 +17084,24 @@
     };
 
     /**
-     * 指定したゲーム（'werewolf' | 'campfire'）をフルスクリーン起動する
+     * 指定したゲーム（'werewolf' | 'campfire' | 'smash'）を起動する
      */
     window.launchDwcGame = function(gameKey) {
       triggerHaptic(18);
+      if (gameKey === 'smash') {
+        if (window.dwcWerewolfApp && typeof window.dwcWerewolfApp.stopAmbientBgm === 'function') {
+          try { window.dwcWerewolfApp.stopAmbientBgm(true); } catch (_) {}
+        }
+        const u = APP_STATE.user || {};
+        const rawName = String(u.camp_name || u.name || '').trim();
+        const params = new URLSearchParams({ from: 'dwc' });
+        if (rawName) {
+          params.set('name', rawName);
+        }
+        window.location.href = './smash/index.html?' + params.toString();
+        return;
+      }
+
       APP_STATE.activeGameKey = gameKey;
       const loungeEl = document.getElementById('dwc-game-lounge');
       const campfireEl = document.getElementById('dwc-campfire-stage');
@@ -17614,6 +17711,15 @@
       }
     }
 
+    // ?tab=game 復帰クエリの起動時判定（Zero-Sum Smash 等からの戻り導線用）
+    let PENDING_RETURN_TO_GAME_TAB = (() => {
+      try {
+        return new URLSearchParams(window.location.search).get('tab') === 'game';
+      } catch (_) {
+        return false;
+      }
+    })();
+
     /**
      * 認証コンテキストをUIに適用し、必要な初期データをロードする（バッチBootstrap & SWRキャッシュ対応）
      */
@@ -17778,6 +17884,12 @@
       // ゲーム用グローバルユーザー情報の同期
       syncGameUserData();
 
+      // ?tab=game 復帰時は renderHomeView の前に currentTab を先行セットして未読お知らせモーダル誤表示を防止
+      const shouldOpenGameTab = Boolean(PENDING_RETURN_TO_GAME_TAB);
+      if (shouldOpenGameTab && !APP_STATE.currentTab) {
+        APP_STATE.currentTab = 'game';
+      }
+
       // ホーム（マイページ）の描画
       renderHomeView(authContext);
 
@@ -17800,11 +17912,25 @@
       }
 
       if (!silentRefresh) {
-        await handleShiftDateChange();
-        if (typeof window.onAdminAuthReady === 'function' && isManagerPlus) {
-          window.onAdminAuthReady();
+        if (shouldOpenGameTab) {
+          PENDING_RETURN_TO_GAME_TAB = false;
+          switchTab('game');
+          try {
+            if (window.history && typeof window.history.replaceState === 'function') {
+              window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+            }
+          } catch (_) {}
+          Promise.resolve(handleShiftDateChange()).catch(() => {});
+          if (typeof window.onAdminAuthReady === 'function' && isManagerPlus) {
+            window.onAdminAuthReady();
+          }
+        } else {
+          await handleShiftDateChange();
+          if (typeof window.onAdminAuthReady === 'function' && isManagerPlus) {
+            window.onAdminAuthReady();
+          }
+          switchTab('home');
         }
-        switchTab('home');
       } else {
         if (typeof window.onAdminAuthReady === 'function' && isManagerPlus) {
           window.onAdminAuthReady();
