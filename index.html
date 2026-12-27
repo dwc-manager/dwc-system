@@ -1708,8 +1708,25 @@
             <!-- ③ 現在の参加予定メンバー一覧 ＆ 除外操作 -->
             <div class="bg-white ring-1 ring-slate-200/80 rounded-2xl p-4 space-y-3">
               <div class="flex items-center justify-between gap-2">
-                <div class="text-xs font-extrabold text-slate-800">3. 現在の参加予定メンバー（除外操作）</div>
+                <div class="text-xs font-extrabold text-slate-800">3. 現在の参加予定メンバー（チーフ設定・除外操作）</div>
                 <span id="shift-edit-member-count" class="text-xs font-bold text-brand-700 bg-brand-50 px-2.5 py-0.5 rounded-full">0 名</span>
+              </div>
+              <!-- チーフ設定エリア -->
+              <div class="bg-slate-50/90 ring-1 ring-slate-200/80 rounded-xl p-3 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="shift-edit-chief-select" class="text-xs font-extrabold text-slate-800">チーフ設定（1日程につき最大1名）</label>
+                  <span id="shift-edit-chief-status" class="text-[10px] font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full ring-1 ring-slate-200">チーフ未定</span>
+                </div>
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                  <select id="shift-edit-chief-select"
+                    class="flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm font-bold text-slate-800 focus:border-brand-600 focus:outline-none disabled:bg-slate-100 disabled:text-slate-400">
+                    <option value="">未定（チーフなし）</option>
+                  </select>
+                  <button id="btn-shift-edit-save-chief" type="button" onclick="handleSaveShiftEditChief()"
+                    class="shrink-0 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-xs shadow-2xs transition">
+                    チーフを保存
+                  </button>
+                </div>
               </div>
               <p class="text-[11px] text-slate-500">
                 メンバーをシフトから外す際、「次回優先カウント+1（自己都合）」または「加算なし（体調不良・やむを得ない事情）」を選択できます。
@@ -16491,6 +16508,39 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- シフト日程チーフ設定・変更モーダル（幹部または当該日程の参加メンバー本人用） -->
+  <!-- ===================================================================== -->
+  <div id="shift-chief-modal" class="hidden fixed inset-0 z-[55] bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto" onclick="if(event.target===this) closeShiftChiefModal()">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden ring-1 ring-slate-200 my-auto">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <h3 class="text-sm sm:text-base font-extrabold text-slate-900">チーフ設定</h3>
+          <p id="shift-chief-modal-slot" class="text-xs font-bold text-slate-500 truncate mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeShiftChiefModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center justify-center shrink-0">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-xs text-slate-500 leading-relaxed">
+          この日程のリーダー（チーフ）を1名選択してください。「未定（解除）」を選ぶとチーフなしの状態に戻ります。
+        </p>
+        <div id="shift-chief-modal-options" class="space-y-2 max-h-72 overflow-y-auto pr-0.5">
+          <!-- JSで参加メンバー＋未定ラジオ一覧を動的生成 -->
+        </div>
+        <div class="flex items-center gap-2.5 pt-1">
+          <button id="btn-shift-chief-cancel" type="button" onclick="closeShiftChiefModal()"
+            class="px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 disabled:opacity-50 text-slate-700 font-bold text-xs sm:text-sm transition">
+            キャンセル
+          </button>
+          <button id="btn-shift-chief-save" type="button" onclick="submitShiftChiefModal()"
+            class="flex-1 py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed text-white font-extrabold text-xs sm:text-sm shadow-xs transition">
+            保存
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- ボトムナビゲーション（浮遊ガラス・ピルドック ＋ 統一ストロークSVGアイコン） -->
   <!-- ===================================================================== -->
   <nav id="main-nav" class="hidden fixed bottom-3 inset-x-3 max-w-lg mx-auto z-30 bg-slate-900/92 backdrop-blur-lg text-white rounded-3xl p-1.5 shadow-[0_12px_32px_rgba(15,23,42,0.35)] border border-white/10" style="margin-bottom: env(safe-area-inset-bottom);">
@@ -18631,6 +18681,151 @@
       }
     }
 
+    let SHIFT_CHIEF_MODAL_SLOT = '';
+    let SHIFT_CHIEF_MODAL_SAVING = false;
+
+    function renderShiftChiefBadgeHtml(isOnBrandBg = false) {
+      return isOnBrandBg
+        ? '<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-white text-brand-700 text-[10px] font-extrabold leading-none tracking-tight">チーフ</span>'
+        : '<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-white text-brand-700 ring-1 ring-brand-300 text-[10px] font-extrabold leading-none tracking-tight">チーフ</span>';
+    }
+
+    function orderShiftMembersWithChiefFirst(members, chiefName) {
+      const list = Array.isArray(members) ? members.slice() : [];
+      const chiefNorm = normalizeNameClient(chiefName);
+      if (!chiefNorm) return list;
+      const matched = [];
+      const others = [];
+      list.forEach(m => {
+        if (normalizeNameClient(m) === chiefNorm && matched.length === 0) {
+          matched.push(m);
+        } else {
+          others.push(m);
+        }
+      });
+      return matched.concat(others);
+    }
+
+    function openShiftChiefModal(slotName) {
+      const modalEl = document.getElementById('shift-chief-modal');
+      const slotEl = document.getElementById('shift-chief-modal-slot');
+      const optionsEl = document.getElementById('shift-chief-modal-options');
+      if (!modalEl || !optionsEl) return;
+
+      const data = APP_STATE.calendarData;
+      const rows = data && Array.isArray(data.rows) ? data.rows : [];
+      const chiefsMap = (data && data.chiefs && typeof data.chiefs === 'object') ? data.chiefs : {};
+      const matchedRow = rows.find(r => String(r[0] || '').trim() === slotName);
+      const rawMembers = matchedRow ? matchedRow.slice(1).map(m => String(m || '').trim()).filter(Boolean) : [];
+      if (rawMembers.length === 0) {
+        showToast('この日程には参加メンバーが登録されていません。', 'info');
+        return;
+      }
+
+      const currentChief = String(chiefsMap[slotName] || '').trim();
+      const currentChiefNorm = normalizeNameClient(currentChief);
+      const members = orderShiftMembersWithChiefFirst(rawMembers, currentChief);
+      const hasCurrentChief = Boolean(currentChiefNorm) && members.some(m => normalizeNameClient(m) === currentChiefNorm);
+
+      SHIFT_CHIEF_MODAL_SLOT = slotName;
+      SHIFT_CHIEF_MODAL_SAVING = false;
+      if (slotEl) slotEl.textContent = slotName;
+
+      const saveBtn = document.getElementById('btn-shift-chief-save');
+      const cancelBtn = document.getElementById('btn-shift-chief-cancel');
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = '保存';
+      }
+      if (cancelBtn) cancelBtn.disabled = false;
+
+      const optionItems = [
+        `
+          <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/80 hover:bg-slate-100/70 cursor-pointer transition">
+            <input type="radio" name="shift-chief-radio" value="" ${!hasCurrentChief ? 'checked' : ''}
+              class="w-4 h-4 text-slate-900 border-slate-300 focus:ring-slate-500 shrink-0" />
+            <span class="text-xs sm:text-sm font-bold text-slate-600">未定（解除）</span>
+          </label>
+        `
+      ];
+
+      members.forEach(memberName => {
+        const isChecked = hasCurrentChief && normalizeNameClient(memberName) === currentChiefNorm;
+        const userObj = (APP_STATE.usersList || []).find(u => normalizeNameClient(u.name) === normalizeNameClient(memberName));
+        const gradeText = userObj && userObj.grade ? `(${userObj.grade})` : '';
+        optionItems.push(`
+          <label class="flex items-center justify-between gap-3 p-3 rounded-xl border ${
+            isChecked ? 'border-brand-400 bg-brand-50/40' : 'border-slate-200 bg-white hover:bg-slate-50'
+          } cursor-pointer transition">
+            <span class="flex items-center gap-3 min-w-0">
+              <input type="radio" name="shift-chief-radio" value="${escapeHtml(memberName)}" ${isChecked ? 'checked' : ''}
+                class="w-4 h-4 text-brand-600 border-slate-300 focus:ring-brand-500 shrink-0" />
+              <span class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">${escapeHtml(memberName)}</span>
+              ${gradeText ? `<span class="text-[11px] font-semibold text-slate-500 shrink-0">${escapeHtml(gradeText)}</span>` : ''}
+            </span>
+            ${isChecked ? renderShiftChiefBadgeHtml(false) : ''}
+          </label>
+        `);
+      });
+
+      optionsEl.innerHTML = optionItems.join('');
+      modalEl.classList.remove('hidden');
+    }
+
+    function closeShiftChiefModal() {
+      if (SHIFT_CHIEF_MODAL_SAVING) return;
+      const modalEl = document.getElementById('shift-chief-modal');
+      if (modalEl) modalEl.classList.add('hidden');
+      SHIFT_CHIEF_MODAL_SLOT = '';
+    }
+
+    async function submitShiftChiefModal() {
+      if (SHIFT_CHIEF_MODAL_SAVING || !SHIFT_CHIEF_MODAL_SLOT) return;
+      const checkedEl = document.querySelector('input[name="shift-chief-radio"]:checked');
+      const selectedChief = checkedEl ? String(checkedEl.value || '').trim() : '';
+
+      const saveBtn = document.getElementById('btn-shift-chief-save');
+      const cancelBtn = document.getElementById('btn-shift-chief-cancel');
+      SHIFT_CHIEF_MODAL_SAVING = true;
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = '保存中...';
+      }
+      if (cancelBtn) cancelBtn.disabled = true;
+
+      const targetSlot = SHIFT_CHIEF_MODAL_SLOT;
+      try {
+        const res = await callGasRpc('setShiftChief', {
+          shiftDate: targetSlot,
+          chiefName: selectedChief
+        });
+        const savedChief = (res && typeof res.chiefName === 'string') ? res.chiefName : selectedChief;
+        SHIFT_CHIEF_MODAL_SAVING = false;
+        closeShiftChiefModal();
+
+        if (typeof SHIFT_EDIT_ACTIVE_SLOT !== 'undefined' && SHIFT_EDIT_ACTIVE_SLOT === targetSlot) {
+          SHIFT_EDIT_CURRENT_CHIEF = savedChief;
+          if (typeof renderShiftEditChiefSelector === 'function') renderShiftEditChiefSelector();
+          if (typeof renderShiftEditMembersList === 'function') renderShiftEditMembersList();
+        }
+
+        showToast(
+          savedChief ? `「${savedChief}」をチーフに設定しました。` : 'チーフを未定（解除）に変更しました。',
+          'success'
+        );
+        await loadShiftCalendarView();
+      } catch (err) {
+        showToast(err.message || 'チーフ設定の保存に失敗しました。', 'error');
+      } finally {
+        SHIFT_CHIEF_MODAL_SAVING = false;
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = '保存';
+        }
+        if (cancelBtn) cancelBtn.disabled = false;
+      }
+    }
+
     function renderShiftCalendarCards() {
       const container = document.getElementById('calendar-table-container');
       const meta = document.getElementById('calendar-meta');
@@ -18639,6 +18834,7 @@
 
       const data = APP_STATE.calendarData;
       const rows = data && Array.isArray(data.rows) ? data.rows : [];
+      const chiefsMap = (data && data.chiefs && typeof data.chiefs === 'object') ? data.chiefs : {};
       if (rows.length === 0) {
         container.innerHTML = '<div class="p-6 text-center text-xs text-slate-400 bg-slate-50 rounded-2xl">確定済みのシフトはまだ登録されていません。</div>';
         if (meta) meta.textContent = '';
@@ -18646,6 +18842,7 @@
       }
 
       const myNorm = normalizeNameClient(APP_STATE.user ? APP_STATE.user.name : '');
+      const isManagerPlus = currentUserIsManagerOrAbove();
       const normQuery = normalizeSearchKey(searchInput ? searchInput.value : '');
       const filterMine = Boolean(APP_STATE.calendarFilterMine);
 
@@ -18660,8 +18857,13 @@
       let visibleCount = 0;
       const cardsHtml = rows.map(r => {
         const slot = String(r[0] || '').trim();
-        const members = r.slice(1).map(m => String(m || '').trim()).filter(Boolean);
+        const rawMembers = r.slice(1).map(m => String(m || '').trim()).filter(Boolean);
+        const chiefName = String(chiefsMap[slot] || '').trim();
+        const chiefNorm = normalizeNameClient(chiefName);
+        const members = orderShiftMembersWithChiefFirst(rawMembers, chiefName);
+        const hasActiveChief = Boolean(chiefNorm) && members.some(m => normalizeNameClient(m) === chiefNorm);
         const hasMe = members.some(m => myNorm && normalizeNameClient(m) === myNorm);
+        const canEditChief = members.length > 0 && (isManagerPlus || hasMe);
 
         if (filterMine && !hasMe) {
           return '';
@@ -18680,14 +18882,30 @@
 
         const staggerIdx = visibleCount;
         visibleCount++;
+        const safeJsSlot = escapeHtml(slot.replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
         const memberPills = members.length === 0
           ? '<span class="text-xs text-slate-400">参加者未登録</span>'
           : members.map(name => {
               const isMe = myNorm && normalizeNameClient(name) === myNorm;
-              return isMe
-                ? `<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-brand-600 text-white text-xs font-extrabold shadow-2xs">⭐ ${escapeHtml(name)}</span>`
-                : `<span class="inline-flex items-center px-3 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-semibold ring-1 ring-slate-200/70">${escapeHtml(name)}</span>`;
+              const isChief = hasActiveChief && normalizeNameClient(name) === chiefNorm;
+              if (isMe && isChief) {
+                return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-600 text-white text-xs font-extrabold shadow-2xs">⭐ ${escapeHtml(name)}${renderShiftChiefBadgeHtml(true)}</span>`;
+              }
+              if (isMe) {
+                return `<span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-brand-600 text-white text-xs font-extrabold shadow-2xs">⭐ ${escapeHtml(name)}</span>`;
+              }
+              if (isChief) {
+                return `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-bold shadow-2xs">${escapeHtml(name)}${renderShiftChiefBadgeHtml(false)}</span>`;
+              }
+              return `<span class="inline-flex items-center px-3 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-semibold ring-1 ring-slate-200/70">${escapeHtml(name)}</span>`;
             }).join('');
+
+        const unsetChiefBadgeHtml = (!hasActiveChief && members.length > 0)
+          ? '<span class="shrink-0 px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 ring-1 ring-slate-200/80 text-[10px] font-bold">チーフ未定</span>'
+          : '';
+        const editChiefBtnHtml = canEditChief
+          ? `<button type="button" onclick="openShiftChiefModal('${safeJsSlot}')" class="shrink-0 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-[11px] font-bold shadow-2xs transition active:scale-[0.98]">${hasActiveChief ? 'チーフ変更' : 'チーフ設定'}</button>`
+          : '';
 
         return `
           <div style="animation-delay: ${Math.min(staggerIdx * 0.025, 0.35)}s;" class="dwc-stagger-item dwc-spring-press rounded-2xl p-4 transition ${
@@ -18695,14 +18913,18 @@
               ? 'bg-brand-50/40 ring-2 ring-brand-400 shadow-xs'
               : 'bg-white ring-1 ring-slate-200/80 shadow-2xs'
           } space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
                 <span class="text-base leading-none">${hasMe ? '⭐' : '📅'}</span>
                 <span class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(slot)}</span>
+                ${unsetChiefBadgeHtml}
               </div>
-              <span class="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
-                hasMe ? 'bg-brand-100 text-brand-800' : 'bg-slate-100 text-slate-600'
-              }">${members.length} 名</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${editChiefBtnHtml}
+                <span class="shrink-0 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                  hasMe ? 'bg-brand-100 text-brand-800' : 'bg-slate-100 text-slate-600'
+                }">${members.length} 名</span>
+              </div>
             </div>
             <div class="flex flex-wrap gap-1.5">
               ${memberPills}
@@ -22043,6 +22265,8 @@
     // -------------------------------------------------------------------------
 
     let SHIFT_EDIT_CURRENT_MEMBERS = [];
+    let SHIFT_EDIT_CURRENT_CHIEF = '';
+    let SHIFT_EDIT_CHIEF_SAVING = false;
     let SHIFT_EDIT_ACTIVE_SLOT = '';
     let SHIFT_EDIT_EXCLUDED_SESSION_NAMES = [];
     let SHIFT_EDIT_REDRAW_PREVIEW = null;
@@ -22158,12 +22382,96 @@
       }
 
       try {
-        const planned = await callGasRpc('getPlannedShifts', { shiftDate: slotName });
+        const [planned, chiefRes] = await Promise.all([
+          callGasRpc('getPlannedShifts', { shiftDate: slotName }),
+          callGasRpc('getShiftChiefs', { shiftDate: slotName }).catch(() => ({ chiefName: '' }))
+        ]);
         SHIFT_EDIT_CURRENT_MEMBERS = Array.isArray(planned) ? planned : [];
+        SHIFT_EDIT_CURRENT_CHIEF = (chiefRes && typeof chiefRes.chiefName === 'string') ? chiefRes.chiefName : '';
+        renderShiftEditChiefSelector();
         renderShiftEditMembersList();
         filterShiftEditMemberSelect();
       } catch (err) {
         showToast('シフト枠メンバーの取得に失敗しました: ' + err.message, 'error');
+      }
+    }
+
+    function renderShiftEditChiefSelector() {
+      const selectEl = document.getElementById('shift-edit-chief-select');
+      const saveBtn = document.getElementById('btn-shift-edit-save-chief');
+      const statusEl = document.getElementById('shift-edit-chief-status');
+      if (!selectEl) return;
+
+      const chiefNorm = normalizeNameClient(SHIFT_EDIT_CURRENT_CHIEF);
+      const orderedMembers = orderShiftMembersWithChiefFirst(SHIFT_EDIT_CURRENT_MEMBERS, SHIFT_EDIT_CURRENT_CHIEF);
+      const matchedChief = chiefNorm
+        ? (orderedMembers.find(m => normalizeNameClient(m) === chiefNorm) || '')
+        : '';
+      SHIFT_EDIT_CURRENT_CHIEF = matchedChief;
+
+      selectEl.innerHTML = '<option value="">未定（チーフなし）</option>';
+      orderedMembers.forEach(name => {
+        const userObj = (APP_STATE.usersList || []).find(u => normalizeNameClient(u.name) === normalizeNameClient(name));
+        const gradePart = userObj && userObj.grade ? ` (${userObj.grade})` : '';
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = `${name}${gradePart}`;
+        selectEl.appendChild(opt);
+      });
+
+      selectEl.value = matchedChief;
+      const isEmpty = orderedMembers.length === 0;
+      selectEl.disabled = isEmpty || SHIFT_EDIT_CHIEF_SAVING;
+      if (saveBtn) {
+        saveBtn.disabled = isEmpty || SHIFT_EDIT_CHIEF_SAVING;
+      }
+      if (statusEl) {
+        if (matchedChief) {
+          statusEl.textContent = `現在: ${matchedChief}`;
+          statusEl.className = 'text-[10px] font-bold text-brand-700 bg-white px-2 py-0.5 rounded-full ring-1 ring-brand-300';
+        } else {
+          statusEl.textContent = 'チーフ未定';
+          statusEl.className = 'text-[10px] font-bold text-slate-500 bg-white px-2 py-0.5 rounded-full ring-1 ring-slate-200';
+        }
+      }
+    }
+
+    async function handleSaveShiftEditChief() {
+      if (SHIFT_EDIT_CHIEF_SAVING) return;
+      const slotSelect = document.getElementById('shift-edit-slot-select');
+      const chiefSelect = document.getElementById('shift-edit-chief-select');
+      const saveBtn = document.getElementById('btn-shift-edit-save-chief');
+      const slotName = slotSelect ? slotSelect.value : '';
+      if (!slotName || SHIFT_EDIT_CURRENT_MEMBERS.length === 0) return;
+
+      const selectedChief = chiefSelect ? String(chiefSelect.value || '').trim() : '';
+      SHIFT_EDIT_CHIEF_SAVING = true;
+      if (chiefSelect) chiefSelect.disabled = true;
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = '保存中...';
+      }
+
+      try {
+        const res = await callGasRpc('setShiftChief', {
+          shiftDate: slotName,
+          chiefName: selectedChief
+        });
+        SHIFT_EDIT_CURRENT_CHIEF = (res && typeof res.chiefName === 'string') ? res.chiefName : selectedChief;
+        APP_STATE.calendarData = null;
+        showToast(
+          SHIFT_EDIT_CURRENT_CHIEF
+            ? `「${SHIFT_EDIT_CURRENT_CHIEF}」をチーフに設定しました。`
+            : 'チーフを未定（解除）に変更しました。',
+          'success'
+        );
+      } catch (err) {
+        showToast(err.message || 'チーフ設定の保存に失敗しました。', 'error');
+      } finally {
+        SHIFT_EDIT_CHIEF_SAVING = false;
+        if (saveBtn) saveBtn.textContent = 'チーフを保存';
+        renderShiftEditChiefSelector();
+        renderShiftEditMembersList();
       }
     }
 
@@ -22181,15 +22489,20 @@
         return;
       }
 
-      listEl.innerHTML = SHIFT_EDIT_CURRENT_MEMBERS.map(name => {
+      const chiefNorm = normalizeNameClient(SHIFT_EDIT_CURRENT_CHIEF);
+      const orderedMembers = orderShiftMembersWithChiefFirst(SHIFT_EDIT_CURRENT_MEMBERS, SHIFT_EDIT_CURRENT_CHIEF);
+
+      listEl.innerHTML = orderedMembers.map(name => {
         const userObj = APP_STATE.usersList.find(u => normalizeNameClient(u.name) === normalizeNameClient(name));
         const gradeLabel = userObj && userObj.grade ? `(${userObj.grade})` : '';
+        const isChief = Boolean(chiefNorm) && normalizeNameClient(name) === chiefNorm;
         const safeJsName = escapeHtml(String(name || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"));
 
         return `
-          <div class="bg-slate-50 ring-1 ring-slate-200/80 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
+          <div class="${isChief ? 'bg-brand-50/40 ring-1 ring-brand-300' : 'bg-slate-50 ring-1 ring-slate-200/80'} rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
               <span class="text-sm font-extrabold text-slate-900">${escapeHtml(name)}</span>
+              ${isChief ? renderShiftChiefBadgeHtml(false) : ''}
               <span class="text-xs text-slate-500">${escapeHtml(gradeLabel)}</span>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
@@ -22378,6 +22691,11 @@
         SHIFT_EDIT_CURRENT_MEMBERS = Array.isArray(res.members)
           ? res.members
           : (Array.isArray(res.remaining_members) ? res.remaining_members : []);
+        if (typeof res.chief_name === 'string') {
+          SHIFT_EDIT_CURRENT_CHIEF = res.chief_name;
+        } else if (normalizeNameClient(SHIFT_EDIT_CURRENT_CHIEF) === normalizeNameClient(memberName)) {
+          SHIFT_EDIT_CURRENT_CHIEF = '';
+        }
         const normRemoved = normalizeNameClient(memberName);
         if (normRemoved && !SHIFT_EDIT_EXCLUDED_SESSION_NAMES.some(n => normalizeNameClient(n) === normRemoved)) {
           SHIFT_EDIT_EXCLUDED_SESSION_NAMES.push(memberName);
@@ -22388,6 +22706,7 @@
           const users = await callGasRpc('getUsers');
           APP_STATE.usersList = Array.isArray(users) ? users : [];
         }
+        renderShiftEditChiefSelector();
         renderShiftEditMembersList();
         filterShiftEditMemberSelect();
         showToast(
@@ -22539,7 +22858,11 @@
         });
 
         SHIFT_EDIT_CURRENT_MEMBERS = Array.isArray(res && res.members) ? res.members : SHIFT_EDIT_CURRENT_MEMBERS;
+        if (res && typeof res.chief_name === 'string') {
+          SHIFT_EDIT_CURRENT_CHIEF = res.chief_name;
+        }
         APP_STATE.calendarData = null;
+        renderShiftEditChiefSelector();
         renderShiftEditMembersList();
         filterShiftEditMemberSelect();
 
@@ -22613,7 +22936,11 @@
           member_name: memberName
         });
         SHIFT_EDIT_CURRENT_MEMBERS = Array.isArray(res.members) ? res.members : [];
+        if (typeof res.chief_name === 'string') {
+          SHIFT_EDIT_CURRENT_CHIEF = res.chief_name;
+        }
         APP_STATE.calendarData = null;
+        renderShiftEditChiefSelector();
         renderShiftEditMembersList();
         filterShiftEditMemberSelect();
         showToast(`「${memberName}」を「${slotName}」に追加しました！`, 'success');
